@@ -1074,7 +1074,7 @@ function assignTraits(r, h) {
   r['선지특성'] = ct;
   return t;
 }
-// 문학 갈래별 구조 흐름·시점 (시연용 추정)
+// 문학 갈래별 구조 흐름 (시연용 추정)
 var LIT_FLOWS = {
   '시': ['시상 제시', '전개·심화', '정서 집약'],
   '소설': ['인물·배경 제시', '갈등 전개', '절정·결말'],
@@ -1087,6 +1087,68 @@ function litFlowClass(g) {
   if (g === '현대소설' || g === '고전소설') return '소설';
   if (g === '현대수필' || g === '고전수필') return '수필';
   return '극';
+}
+// ===== 문학 출제·제작용 구분값 (시연용 추정 — 갈래·시대·수록 수와 정합하게 해시 배정) =====
+// 주제·정서: 갈래별 후보 풀
+var LIT_THEMES = {
+  '현대시': ['사랑과 이별','삶의 성찰','현실 비판·저항','자연 친화','죽음·애도','가족·공동체'],
+  '고전시가': ['자연 친화','연군·충의','사랑과 이별','삶의 성찰','이상향 추구'],
+  '현대소설': ['현실 비판·저항','가족·공동체','전쟁·분단','삶의 성찰','사랑과 이별'],
+  '고전소설': ['영웅·군담','사랑과 이별','가족·공동체','풍자·해학','이상향 추구'],
+  '현대수필': ['삶의 성찰','자연 친화','가족·공동체','죽음·애도'],
+  '고전수필': ['삶의 성찰','풍자·해학','자연 친화','연군·충의'],
+  '희곡/극': ['현실 비판·저항','가족·공동체','전쟁·분단','풍자·해학']
+};
+// 문제 유형(수능 문학 발문 8종): 갈래별 기본 세트 + 추가 후보
+var LIT_QTYPES = ['표현상 특징 파악','서술상 특징 파악','작품 내용 이해','화자·서술자 파악','시어·구절 의미','보기(외적 준거) 감상','작품 간 비교 감상','소재·배경 기능'];
+var LIT_QTYPE_BASE = {
+  '시': ['표현상 특징 파악','시어·구절 의미'],
+  '소설': ['서술상 특징 파악','작품 내용 이해'],
+  '수필': ['작품 내용 이해'],
+  '극': ['서술상 특징 파악','작품 내용 이해']
+};
+var LIT_QTYPE_EXTRA = {
+  '시': ['보기(외적 준거) 감상','화자·서술자 파악','작품 간 비교 감상','작품 내용 이해'],
+  '소설': ['화자·서술자 파악','보기(외적 준거) 감상','소재·배경 기능'],
+  '수필': ['표현상 특징 파악','보기(외적 준거) 감상','소재·배경 기능','화자·서술자 파악'],
+  '극': ['소재·배경 기능','보기(외적 준거) 감상','작품 간 비교 감상']
+};
+// 표현·서술 특징: 갈래 차등 풀 (소설은 서술 시점 라벨 포함)
+var LIT_EXPR = {
+  '시': ['선경후정','수미상관','대구·반복','반어·역설','감정이입','음성 상징','시선의 이동'],
+  '소설': ['역순행 구성','액자식 구성','의식의 흐름','대화 중심 서술'],
+  '수필': ['경험 서사','성찰적 어조','비유적 사유','설의적 표현'],
+  '극': ['무대 지시문 활용','방백·독백','대화 중심 전개','장면 전환']
+};
+var LIT_SET_TYPES = ['단독 출제형','갈래 복합 적합','동일 갈래 묶음형'];
+function pickFrom(pool, h, n) {
+  var out = [];
+  for (var i = 0; i < pool.length && out.length < n; i++) {
+    var v = pool[(h + i * 7) % pool.length];
+    if (out.indexOf(v) === -1) out.push(v);
+  }
+  return out;
+}
+function assignLitFacets(rec, h, fc) {
+  rec['주제'] = LIT_THEMES[rec['갈래대']] ? LIT_THEMES[rec['갈래대']][h % LIT_THEMES[rec['갈래대']].length] : '삶의 성찰';
+  var q = LIT_QTYPE_BASE[fc].slice();
+  pickFrom(LIT_QTYPE_EXTRA[fc], h >> 2, 1 + (h % 2)).forEach(function(v){ if (q.indexOf(v) === -1) q.push(v); });
+  rec['문학문제유형'] = q;
+  var ex = fc === '소설' ? [VIEWPOINTS[h % 4]] : [];
+  pickFrom(LIT_EXPR[fc], h >> 4, 2).forEach(function(v){ if (ex.indexOf(v) === -1) ex.push(v); });
+  rec['표현특징'] = ex;
+  if (fc === '시') rec['세트구성'] = (h >> 6) % 3 === 0 ? '동일 갈래 묶음형' : '갈래 복합 적합';
+  else if (fc === '수필') rec['세트구성'] = (h >> 6) % 2 === 0 ? '갈래 복합 적합' : '단독 출제형';
+  else rec['세트구성'] = (h >> 6) % 4 === 0 ? '갈래 복합 적합' : '단독 출제형';
+  // 기출 이력: 교과서 수록 수가 많을수록 기출 확률 가중
+  var tb = +rec['교과서수'] || 1;
+  var v = (h >> 8) % 100;
+  var lim1 = 6 + tb * 4, lim2 = lim1 + 9 + tb * 4, lim3 = lim2 + 14 + tb * 5;
+  rec['기출이력'] = v < lim1 ? '수능 기출' : v < lim2 ? '모평 기출' : v < lim3 ? '학평 기출' : '기출 없음';
+  var e = (h >> 3) % 100;
+  rec['EBS연계'] = e < 30 ? '수능특강' : e < 45 ? '수능완성' : '비연계';
+  var d = ((h >> 5) % 100) + (rec['시대대'] === '고전' ? 18 : 0);
+  rec['난이도'] = d >= 72 ? '상' : d >= 36 ? '중' : '하';
 }
 function augmentCatalog() {
   CATALOG.forEach(function(r){
@@ -1127,7 +1189,6 @@ function augmentCatalog() {
       '교과서수': String(w['교과서수']),
       '신뢰도': w['신뢰도'],
       '근거': w['근거'],
-      '시점': fc === '소설' ? VIEWPOINTS[h % 4] : (fc === '극' ? VIEWPOINTS[(h >> 2) % 4] : ''),
       '학년': '고1·2',
       '출제기관': '교과서',
       '응시년도': '2022개정',
@@ -1142,6 +1203,7 @@ function augmentCatalog() {
       '문제유형': []
     };
     assignTraits(rec, h);
+    assignLitFacets(rec, h, fc);
     CATALOG.push(rec);
   });
 }
@@ -1165,18 +1227,24 @@ var FACETS = [
   // ----- 문학 전용 팩싯 -----
   { key: '갈래대', label: '갈래별', order: ['현대시','현대소설','현대수필','희곡/극','고전시가','고전소설','고전수필'] },
   { key: '갈래세', label: '갈래 세부', order: null },
+  { key: '주제', label: '주제·정서별', order: null },
+  { key: '문학문제유형', label: '문제 유형별', order: LIT_QTYPES, multi: true },
+  { key: '표현특징', label: '표현·서술 특징별', order: null, multi: true },
+  { key: '세트구성', label: '세트 구성별', order: LIT_SET_TYPES },
   { key: '시대대', label: '시대별', order: ['고전','개화기','현대','미상'] },
   { key: '시대세', label: '시대 세부', order: null },
   { key: '작가', label: '작가별', order: null },
-  { key: '시점', label: '시점별', order: VIEWPOINTS },
   { key: '교과서', label: '교과서별', order: null, multi: true, anyOf: true },
+  { key: '기출이력', label: '기출 이력', order: ['수능 기출','모평 기출','학평 기출','기출 없음'] },
+  { key: 'EBS연계', label: 'EBS 연계', order: ['수능특강','수능완성','비연계'] },
+  { key: '난이도', label: '난이도', order: ['상','중','하'] },
   { key: '신뢰도', label: '태깅 신뢰도', order: ['A','B'] },
   { key: '교과서수', label: '수록 교과서 수', order: null, numeric: true }
 ];
 // 모드(자료 구분)별로 실제 적용되는 팩싯 키
 var MODE_KEYS = {
   '독서': ['영역','중분류','소분류','지문구조','문항특성','선지특성','지문유형','문제유형','학년','출제기관','응시년도','시행월','근거등급','문항수'],
-  '문학': ['갈래대','갈래세','시대대','시대세','작가','시점','교과서','신뢰도','교과서수']
+  '문학': ['갈래대','갈래세','주제','문학문제유형','표현특징','세트구성','시대대','시대세','작가','교과서','기출이력','EBS연계','난이도','신뢰도','교과서수']
 };
 var mode = '독서';
 var MONTH_LABEL = { '0':'0월(예시)','3':'3월','4':'4월','6':'6월','7':'7월','9':'9월','10':'10월','11':'11월' };
@@ -1283,7 +1351,9 @@ var QUICK_LIT = [
   { key: '갈래대', v: '희곡/극' },
   { key: '갈래대', v: '고전시가' }, { key: '갈래대', v: '고전소설' }, { key: '갈래대', v: '고전수필' },
   { sep: true },
-  { key: '신뢰도', v: 'A', label: '검증 태깅(A)', hl: true }
+  { key: '기출이력', v: '수능 기출', hl: true },
+  { key: 'EBS연계', v: '수능특강', label: 'EBS 수특', hl: true },
+  { key: '세트구성', v: '갈래 복합 적합', label: '(가)(나) 복합 후보', hl: true }
 ];
 function renderQuick() {
   var host = document.getElementById('quickRow');
@@ -1340,10 +1410,10 @@ function renderFilterCols() {
   if (mode === '문학') {
     cols = [
       { f: facetByKey('갈래대'), drill: '갈래세', head: '갈래별', cap: '어떤 갈래인가 · 체크 시 세부 갈래가 열립니다' },
-      { f: facetByKey('시대대'), drill: '시대세', head: '시대별', cap: '언제 작품인가 · 체크 시 세부 시대가 열립니다' },
-      { f: facetByKey('작가'), head: '작가별', cap: '수록 작품 수 많은 순' },
-      { f: facetByKey('시점'), head: '시점별', cap: '서사 갈래(소설·극)의 서술 시점', gen: true },
-      { f: facetByKey('교과서'), head: '교과서별', cap: '2022 개정 16종 · 하나라도 수록되면 포함(OR)' }
+      { f: facetByKey('주제'), head: '주제·정서별', cap: '무엇을 노래·서사하는가', gen: true },
+      { f: facetByKey('문학문제유형'), head: '문제 유형별', cap: '어떤 발문을 붙일 수 있는가 · 모두 포함 기준', gen: true },
+      { f: facetByKey('표현특징'), head: '표현·서술 특징별', cap: '시상·서술 방식과 시점 · 모두 포함 기준', gen: true },
+      { f: facetByKey('세트구성'), head: '세트 구성별', cap: '단독 출제인가, (가)(나) 복합·묶음 후보인가', gen: true }
     ];
   } else {
     cols = [
@@ -1416,11 +1486,16 @@ document.addEventListener('click', function(e){
 function renderSrcRow() {
   var h;
   if (mode === '문학') {
-    h = '<span class="qlabel">수록·신뢰도 <em class="qsub">복수 선택</em></span>' +
-      srcMultiHtml('교과서수', '수록 교과서 수 전체') +
-      srcMultiHtml('신뢰도', '태깅 신뢰도 전체') +
-      srcMultiHtml('갈래세', '갈래 세부 전체') +
-      srcMultiHtml('시대세', '시대 세부 전체');
+    h = '<span class="qlabel">출처·이력 <em class="qsub">복수 선택</em></span>' +
+      srcMultiHtml('시대대', '시대 전체') +
+      srcMultiHtml('시대세', '시대 세부 전체') +
+      srcMultiHtml('작가', '작가 전체') +
+      srcMultiHtml('교과서', '교과서 전체') +
+      srcMultiHtml('기출이력', '기출 이력 전체') +
+      srcMultiHtml('EBS연계', 'EBS 연계 전체') +
+      srcMultiHtml('난이도', '난이도 전체') +
+      srcMultiHtml('교과서수', '수록 수 전체') +
+      srcMultiHtml('신뢰도', '신뢰도 전체');
   } else {
     h = '<span class="qlabel">출처·규모 <em class="qsub">복수 선택</em></span>' +
       srcMultiHtml('출제기관', '출제기관 전체') +
@@ -1478,8 +1553,26 @@ function badgesFor(r) {
   var html = '';
   if (r['지문제목'].indexOf('[생성]') !== -1) html += ' <span class="badge gen">생성</span>';
   if (r['근거등급'] === 'OCR추정') html += ' <span class="badge est">추정</span>';
-  if (r['자료구분'] === '문학' && r['신뢰도'] === 'B') html += ' <span class="badge est">추정 태깅</span>';
+  if (r['자료구분'] === '문학') {
+    if (r['기출이력'] && r['기출이력'] !== '기출 없음') html += ' <span class="badge fixed">' + esc(r['기출이력']) + '</span>';
+    if (r['EBS연계'] && r['EBS연계'] !== '비연계') html += ' <span class="badge gen">EBS ' + esc(r['EBS연계']) + '</span>';
+    if (r['신뢰도'] === 'B') html += ' <span class="badge est">추정 태깅</span>';
+  }
   return html;
+}
+// 복합 세트 파트너 추천: 주제가 같고 갈래가 다른 작품(묶음형은 같은 갈래) 중 수록 수 상위 2편
+function litPartners(r) {
+  var sameGenre = r['세트구성'] === '동일 갈래 묶음형';
+  var out = [];
+  for (var i = 0; i < CATALOG.length; i++) {
+    var c = CATALOG[i];
+    if (c['자료구분'] !== '문학' || c === r) continue;
+    if (c['주제'] !== r['주제']) continue;
+    if (sameGenre ? c['갈래대'] !== r['갈래대'] : c['갈래대'] === r['갈래대']) continue;
+    out.push(c);
+  }
+  out.sort(function(a, b){ return (+b['교과서수'] - +a['교과서수']); });
+  return out.slice(0, 2);
 }
 function cleanTitle(t) { return t.replace('[생성]', '').trim(); }
 
@@ -1527,8 +1620,10 @@ function renderCards() {
     if (ms) tags += '<span class="ptag">' + esc(ms) + '</span>';
     if (isLit) {
       var era = r['시대세'] || r['시대대'];
-      if (era) tags += '<span class="ptag hl">' + esc(era) + '</span>';
-      if (r['시점']) tags += '<span class="ptag warn">' + esc(r['시점']) + '</span>';
+      if (era) tags += '<span class="ptag">' + esc(era) + '</span>';
+      tags += '<span class="ptag hl">' + esc(r['주제']) + '</span>';
+      r['문학문제유형'].slice(0, 2).forEach(function(t){ tags += '<span class="ptag">' + esc(t) + '</span>'; });
+      if (r['세트구성'] !== '단독 출제형') tags += '<span class="ptag ym">' + esc(r['세트구성']) + '</span>';
     } else {
       tags += '<span class="ptag ym">' + esc(r['지문유형']) + '</span>';
       if (r['지문구조'] !== '단일 지문') tags += '<span class="ptag hl">' + esc(r['지문구조']) + '</span>';
@@ -1542,7 +1637,7 @@ function renderCards() {
       : r['학년'] + ' · ' + r['출제기관'] + ' · ' + r['응시년도'] +
         (r['시행월'] !== '0' ? '.' + r['시행월'] : '');
     var stat = isLit
-      ? '<div class="pv">' + esc(r['교과서수']) + '종 수록</div><div class="pk">신뢰도 ' + esc(r['신뢰도']) + '</div>'
+      ? '<div class="pv">' + esc(r['교과서수']) + '종 수록</div><div class="pk">난이도 ' + esc(r['난이도']) + ' · 신뢰도 ' + esc(r['신뢰도']) + '</div>'
       : '<div class="pv">' + esc(r['문항수']) + '문항</div><div class="pk">' + esc(r['근거등급']) + '</div>';
     h += '<div class="pcard' + (inb ? ' inbasket' : '') + (open ? ' open' : '') + '" onclick="toggleExpand(' + gi + ')">' +
       '<div class="prow">' +
@@ -1562,14 +1657,25 @@ function renderCards() {
       if (isLit) {
         var books = '';
         r['교과서'].forEach(function(b){ books += '<span class="ptag">' + esc(b) + '</span>'; });
+        var prof2 = '';
+        r['문학문제유형'].forEach(function(t){ prof2 += '<span class="ptag hl">' + esc(t) + '</span>'; });
+        r['표현특징'].forEach(function(t){ prof2 += '<span class="ptag warn">' + esc(t) + '</span>'; });
+        var partners = litPartners(r);
+        var ph = '';
+        partners.forEach(function(p){
+          ph += '<span class="ptag ym">' + esc(cleanTitle(p['지문제목'])) + ' (' + esc(p['갈래대']) + ' · ' + esc(p['작가']) + ')</span>';
+        });
         h += '<div class="pdetail">' +
-          '<div><div class="dhead">작품 정보</div>' +
+          '<div><div class="dhead">작품 정보 · 출제 프로필 <span class="badge gen">시연용 추정</span></div>' +
           '<div class="flow">' + flow + '</div>' +
           '<div class="dmeta">작가 <b>' + esc(r['작가']) + '</b> · 갈래 ' + esc(r['갈래대']) + (r['갈래세'] ? '(' + esc(r['갈래세']) + ')' : '') +
           ' · 시대 ' + esc(r['시대대']) + (r['시대세'] ? '(' + esc(r['시대세']) + ')' : '') +
-          (r['시점'] ? ' · ' + esc(r['시점']) + ' <span class="badge gen">시연용 추정</span>' : '') + '</div></div>' +
-          '<div><div class="dhead">수록 교과서 ' + esc(r['교과서수']) + '종</div>' +
+          ' · 난이도 ' + esc(r['난이도']) + '</div>' +
+          '<div class="profile-tags">' + prof2 + '</div>' +
+          '<div class="dmeta">발문 후보(보라)와 표현·서술 특징(주황)입니다. 원문 연동 후 정본 태깅으로 대체됩니다.</div></div>' +
+          '<div><div class="dhead">수록 교과서 ' + esc(r['교과서수']) + '종 · 세트 구성</div>' +
           '<div class="profile-tags">' + books + '</div>' +
+          (ph ? '<div class="dmeta">' + esc(r['세트구성']) + ' — 함께 묶을 후보: </div><div class="profile-tags">' + ph + '</div>' : '') +
           '<div class="dmeta">태깅 신뢰도 ' + esc(r['신뢰도']) + ' · ' + esc(r['근거'] || '근거 미기재') + '</div></div>' +
           '</div>';
       } else {
@@ -1681,14 +1787,16 @@ function renderBasketScreen() {
       if (ms) tags += '<span class="ptag">' + esc(ms) + '</span>';
       if (isLit) {
         var era = r['시대세'] || r['시대대'];
-        if (era) tags += '<span class="ptag hl">' + esc(era) + '</span>';
-        if (r['시점']) tags += '<span class="ptag warn">' + esc(r['시점']) + '</span>';
+        if (era) tags += '<span class="ptag">' + esc(era) + '</span>';
+        tags += '<span class="ptag hl">' + esc(r['주제']) + '</span>';
+        r['문학문제유형'].slice(0, 2).forEach(function(t){ tags += '<span class="ptag">' + esc(t) + '</span>'; });
+        if (r['세트구성'] !== '단독 출제형') tags += '<span class="ptag ym">' + esc(r['세트구성']) + '</span>';
       } else {
         r['문항특성'].slice(0, 4).forEach(function(t){ tags += '<span class="ptag">' + esc(t) + '</span>'; });
         r['선지특성'].forEach(function(t){ tags += '<span class="ptag warn">' + esc(t) + '</span>'; });
       }
       var biMeta = isLit
-        ? r['작가'] + ' · 교과서 ' + r['교과서수'] + '종 수록 · 신뢰도 ' + r['신뢰도']
+        ? r['작가'] + ' · 교과서 ' + r['교과서수'] + '종 수록 · 난이도 ' + r['난이도'] + ' · 신뢰도 ' + r['신뢰도']
         : r['학년'] + ' · ' + r['출제기관'] + ' · ' + r['응시년도'] + ' · ' + r['지문구조'];
       h += '<div class="bk-item"><span class="bi-no">' + (i + 1) + '</span>' +
         '<span class="cat-badge ' + (CAT_CLASS[r['영역']] || 'c-doksseo') + '">' + esc(r['영역'].split('·')[0]) + '</span>' +
