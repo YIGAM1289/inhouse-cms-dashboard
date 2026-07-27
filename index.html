@@ -314,7 +314,7 @@
   /* 4열 상세 필터 */
   .filter-panel {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
-    box-shadow: var(--shadow-card); margin-bottom: 14px; overflow: hidden;
+    box-shadow: var(--shadow-card); margin-bottom: 14px; /* overflow:hidden 금지 — 출처·규모 드롭다운이 패널 밖으로 열린다 */
   }
   .filter-panel.hidden { display: none; }
   .filter-cols { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -337,12 +337,27 @@
   .src-row {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     border-top: 1px solid var(--line); padding: 11px 16px; background: var(--surface);
+    border-radius: 0 0 var(--r-card) var(--r-card);
   }
   .src-row .qlabel { font-size: 11px; color: var(--muted); font-weight: 700; }
-  .src-row select {
+  .src-row .qlabel .qsub { font-style: normal; font-weight: 400; color: var(--muted); opacity: .8; }
+  .src-row .msel { position: relative; }
+  .msel-btn {
     padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl);
-    font: inherit; font-size: 12.5px; background: var(--panel); color: var(--ink);
+    font: inherit; font-size: 12.5px; background: var(--panel); color: var(--ink); cursor: pointer;
   }
+  .msel-btn:hover, .msel-btn.open { border-color: var(--ink); }
+  .msel-btn.on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); font-weight: 700; }
+  .msel-btn .arr { margin-left: 5px; font-size: 10px; opacity: .7; }
+  .msel-panel {
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 60;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r-ctl);
+    box-shadow: var(--shadow-card); min-width: 176px; max-height: 250px; overflow-y: auto;
+    padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .msel-panel label.opt { white-space: nowrap; }
+  .msel-foot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+  .msel-foot button { background: none; border: none; color: var(--brand); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px 6px; }
   .src-row .reset-link { margin-left: auto; background: none; border: none; color: var(--brand); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
   .badge {
@@ -1181,28 +1196,57 @@ function renderFilterCols() {
   });
   host.innerHTML = h;
 }
-function srcSelHtml(key, placeholder) {
+// 출처·규모: 복수 선택 드롭다운 (같은 항목 안에서는 OR 조건)
+var openSrcKey = null;
+function srcMultiHtml(key, placeholder) {
   var f = facetByKey(key);
-  var cur = active[key].size ? active[key].values().next().value : '';
-  var h = '<select onchange="srcSel(\'' + key + '\', this.value)"><option value="">' + esc(placeholder) + '</option>';
-  optValues(f).forEach(function(v){
-    h += '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(optLabel(key, v)) + '</option>';
-  });
-  return h + '</select>';
+  var sel = active[key];
+  var label;
+  if (!sel.size) label = placeholder;
+  else if (sel.size === 1) label = optLabel(key, sel.values().next().value);
+  else label = f.label + ' ' + sel.size + '개';
+  var open = openSrcKey === key;
+  var h = '<div class="msel">' +
+    '<button class="msel-btn' + (sel.size ? ' on' : '') + (open ? ' open' : '') +
+    '" onclick="toggleSrcMenu(\'' + key + '\')">' + esc(label) + '<span class="arr">▾</span></button>';
+  if (open) {
+    h += '<div class="msel-panel">';
+    optValues(f).forEach(function(v){
+      var cnt = countFor(f, v);
+      var checked = sel.has(v);
+      var disabled = cnt === 0 && !checked;
+      h += '<label class="opt' + (disabled ? ' disabled' : '') + '">' +
+        '<input type="checkbox"' + (checked ? ' checked' : '') + (disabled ? ' disabled' : '') +
+        ' onchange="toggleFacet(\'' + key + '\',\'' + esc(v).replace(/'/g, "\\'") + '\')">' +
+        '<span>' + esc(optLabel(key, v)) + '</span><span class="cnt">' + cnt + '</span></label>';
+    });
+    if (sel.size) h += '<div class="msel-foot"><button onclick="clearSrcKey(\'' + key + '\')">선택 해제</button></div>';
+    h += '</div>';
+  }
+  return h + '</div>';
 }
-function srcSel(key, v) {
+function toggleSrcMenu(key) {
+  openSrcKey = openSrcKey === key ? null : key;
+  renderSrcRow();
+}
+function clearSrcKey(key) {
   active[key].clear();
-  if (v) active[key].add(v);
   renderAll();
 }
+document.addEventListener('click', function(e){
+  if (openSrcKey && !e.target.closest('.msel')) {
+    openSrcKey = null;
+    renderSrcRow();
+  }
+});
 function renderSrcRow() {
   document.getElementById('srcRow').innerHTML =
-    '<span class="qlabel">출처·규모</span>' +
-    srcSelHtml('출제기관', '출제기관 전체') +
-    srcSelHtml('응시년도', '응시년도 전체') +
-    srcSelHtml('시행월', '시행월 전체') +
-    srcSelHtml('근거등급', '근거등급 전체') +
-    srcSelHtml('문항수', '문항수 전체') +
+    '<span class="qlabel">출처·규모 <em class="qsub">복수 선택</em></span>' +
+    srcMultiHtml('출제기관', '출제기관 전체') +
+    srcMultiHtml('응시년도', '응시년도 전체') +
+    srcMultiHtml('시행월', '시행월 전체') +
+    srcMultiHtml('근거등급', '근거등급 전체') +
+    srcMultiHtml('문항수', '문항수 전체') +
     '<button class="reset-link" onclick="resetAll()">전체 초기화</button>';
 }
 
@@ -1749,6 +1793,7 @@ function resetComposeState() {
   m.variants = JSON.parse(JSON.stringify(modelInits[m.passage.title]));
   composeEditing = false;
   renderCompose();
+  renderReady();
 }
 
 function renderCompose() {
@@ -2057,6 +2102,7 @@ function judgeReject() {
   MOCKUP.review.rejectSignals.forEach(function(s){ if (s.reason === reason) sig = s; });
   if (sig) sig.count++;
   renderReview();
+  renderReady();
 }
 
 // ===== 화면 6: 교재 조판·출력 =====
@@ -2166,17 +2212,37 @@ var SCREENS = [
     cnt: function(){ return basket.length ? String(basket.length) : ''; }, pill: true },
   { id: 's3', no: '03', nav: '변형 초안 생성', step: '초안 생성',
     title: '변형문항 초안 생성', sub: '원본 기출을 출발점으로 성분별(변형·진위·단답) 초안을 만듭니다.', crumb: '변형 초안 생성',
-    cnt: function(){ return '42'; } },
+    cnt: function(){
+      if (!draftsGenerated || !picked) return '';
+      var m = activeModel();
+      return String(m.variants.length + m.ox.length + m.short.length);
+    } },
   { id: 's4', no: '04', nav: '통합 집필', step: '통합 집필',
     title: '변형문항·해설 통합 집필', sub: '문항과 사고 경로 해설을 한 작업대에서 함께 다듬습니다.', crumb: '통합 집필',
-    cnt: function(){ return '31'; } },
+    cnt: function(){
+      if (!draftsGenerated || !picked) return '';
+      var m = activeModel(), a = 0;
+      m.variants.forEach(function(v){ if (v.writeStatus === '채택') a++; });
+      return a + '/' + m.variants.length;
+    } },
   { id: 's5', no: '05', nav: '검수 판정', step: '검수 판정',
     title: '검수 판정', sub: '정답 유일성·사고 경로·매력적 오답을 데이터와 함께 판정합니다.', crumb: '검수 판정',
-    cnt: function(){ return '58'; }, warn: true },
+    cnt: function(){ return String(reviewPendingCount()); },
+    warn: function(){ return reviewPendingCount() >= 2; } },
   { id: 's6', no: '06', nav: '조판·출력', step: '조판·출력',
     title: '교재 조판·출력', sub: '확정 문항을 표지·목차부터 해설지까지 한 권으로 조판합니다.', crumb: '조판·출력',
-    cnt: function(){ return '12'; } }
+    cnt: function(){
+      var n = 0;
+      MOCKUP.review.queue.forEach(function(it){ if (it.status === '판정완료' || it.status === '확정') n++; });
+      return n ? String(n) : '';
+    } }
 ];
+// 검수 큐에서 아직 판정되지 않은(초안·검수중) 건수
+function reviewPendingCount() {
+  var n = 0;
+  MOCKUP.review.queue.forEach(function(it){ if (it.status !== '판정완료' && it.status !== '확정') n++; });
+  return n;
+}
 var currentScreen = 's1';
 
 function renderSideNav() {
@@ -2184,9 +2250,10 @@ function renderSideNav() {
   var h = '';
   SCREENS.forEach(function(s){
     var c = s.cnt();
+    var warnOn = typeof s.warn === 'function' ? s.warn() : !!s.warn;
     h += '<button class="snav' + (s.id === currentScreen ? ' active' : '') + '" onclick="go(\'' + s.id + '\')">' +
       '<span class="no">' + s.no + '</span><span class="nm">' + esc(s.nav) + '</span>' +
-      (s.warn ? '<span class="warnpill">체류 경고</span>' : '') +
+      (warnOn ? '<span class="warnpill">체류 경고</span>' : '') +
       (c ? '<span class="cnt' + (s.pill ? ' pill' : '') + '">' + c + '</span>' : '') +
       '</button>';
   });
@@ -2213,7 +2280,9 @@ function renderHeader() {
   document.getElementById('pageSub').textContent = s.sub;
 }
 // 프로젝트 준비도: 바구니·초안·검수 진행 기준 개산 (시연용)
+// 준비도가 바뀌는 상태 변화는 사이드바 단계 카운트에도 반영되므로 함께 다시 그린다.
 function renderReady() {
+  renderSideNav();
   var passCnt = 0;
   MOCKUP.review.queue.forEach(function(it){ if (it.status === '판정완료' || it.status === '확정') passCnt++; });
   var pct = Math.min(100, Math.round(
