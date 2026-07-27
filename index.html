@@ -317,7 +317,12 @@
     box-shadow: var(--shadow-card); margin-bottom: 14px; /* overflow:hidden 금지 — 출처·규모 드롭다운이 패널 밖으로 열린다 */
   }
   .filter-panel.hidden { display: none; }
-  .filter-cols { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .filter-cols { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .fcol .fsub {
+    font-size: 10.5px; font-weight: 800; color: var(--brand);
+    margin: 4px 0 2px; padding-top: 4px; border-top: 1px dashed var(--line);
+  }
+  .fcol .fsub:first-child { margin-top: 0; padding-top: 0; border-top: none; }
   .fcol { padding: 13px 16px; border-right: 1px solid var(--line); min-width: 0; }
   .fcol:last-child { border-right: none; }
   .fcol .fhead { font-weight: 800; font-size: 13px; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
@@ -400,6 +405,7 @@
   .cat-badge.c-gwahak { background: var(--cat-gwahak); color: var(--cat-gwahak-ink); }
   .cat-badge.c-tonghap { background: var(--cat-tonghap); color: var(--cat-tonghap-ink); }
   .cat-badge.c-doksseo { background: var(--cat-doksseo); color: var(--cat-doksseo-ink); }
+  .cat-badge.c-lit { background: #fce4ee; color: #b0004a; }
   .pcard .pmain { flex: 1; min-width: 0; }
   .pcard .ptitle-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .pcard .ptitle { font-weight: 700; font-size: 14px; }
@@ -411,6 +417,18 @@
   }
   .ptag.hl { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
   .ptag.warn { color: var(--warn); background: var(--warn-soft); font-weight: 600; }
+  .ptag.ym { color: var(--panel); background: var(--brand); font-weight: 700; }
+
+  /* 자료 구분(독서 기출 / 문학 작품) 탭 */
+  .mode-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .mode-tab {
+    border: 1.5px solid var(--line-strong); background: var(--panel); color: var(--muted);
+    border-radius: var(--r-pill); padding: 8px 18px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .mode-tab .mnum { font-weight: 400; font-size: 12px; margin-left: 6px; opacity: .75; }
+  .mode-tab:hover { border-color: var(--ink); color: var(--ink); }
+  .mode-tab.active { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+  .mode-tab.active .mnum { opacity: .85; }
   .pcard .pstat { text-align: right; white-space: nowrap; }
   .pcard .pstat .pv { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
   .pcard .pstat .pk { font-size: 10.5px; color: var(--muted); }
@@ -841,6 +859,7 @@
   <section class="screen active" id="s1">
     <div class="explore">
       <div class="ex-main">
+        <div class="mode-tabs" id="modeTabs"></div>
         <div class="searchbox">
           <div class="search-main">
             <span class="slabel">통합 검색</span>
@@ -984,6 +1003,7 @@
 </div>
 
 <script src="catalog_tagged.js"></script>
+<script src="catalog_literature.js"></script>
 <script src="mockup.js"></script>
 <script>
 // ===== 상태 =====
@@ -1009,6 +1029,25 @@ function hashStr(s) {
 }
 var TRAITS = ['내용 일치','추론','보기 적용','어휘','비판·평가','고배점(3점)'];
 var CHOICE_TRAITS = ['개념 바꿔치기','범위 확대','인과 역전','주체 혼동','조건 누락','극단화'];
+// 유형 마스터(2026 신간) 선별 축 — [2026년 신간] 수능 국어 유형 마스터 기획안의 지문 유형 7종 × 문제 유형 7종
+var YM_PASSAGE_TYPES = ['개념 해설','비교와 대조','나열과 병렬','비판과 반론','과정과 절차','원인과 원리 분석','문제와 해결'];
+var YM_ITEM_TYPES = ['전개 방식 파악','핵심 정보 파악','세부 정보 파악','특정 정보 비교','숨은 의미 추론','예시 상황 적용','어휘 의미 이해'];
+// 기존 문항 특성 → 유형 마스터 문제 유형 대응 (시연용)
+var YM_TRAIT_MAP = {
+  '내용 일치': '세부 정보 파악',
+  '추론': '숨은 의미 추론',
+  '보기 적용': '예시 상황 적용',
+  '어휘': '어휘 의미 이해',
+  '비판·평가': '특정 정보 비교'
+};
+// 구조 흐름과 정합하는 지문 유형 후보 (흐름 인덱스별)
+var YM_BY_FLOW = [
+  ['비교와 대조'],                      // 개념 제시 → 견해 대비 → 평가
+  ['원인과 원리 분석', '과정과 절차'],  // 현상 제시 → 원리 분석 → 적용
+  ['문제와 해결', '비판과 반론'],       // 문제 제기 → 반박 → 대안 제시
+  ['개념 해설', '나열과 병렬'],         // 정의 → 분류 → 사례
+  ['과정과 절차', '비판과 반론']        // 통시적 전개 → 쟁점 → 전망
+];
 var FLOWS = [
   ['개념 제시','견해 대비','평가'],
   ['현상 제시','원리 분석','적용'],
@@ -1016,27 +1055,94 @@ var FLOWS = [
   ['정의','분류','사례'],
   ['통시적 전개','쟁점','전망']
 ];
+// 문항·선지 특성 시연용 추정 배정 (독서·문학 공통 — 파이프라인 템플릿이 이 라벨을 사용)
+function assignTraits(r, h) {
+  var t = ['내용 일치'];
+  if (h % 3 !== 1) t.push('추론');
+  if (h % 10 < 7) t.push('보기 적용');
+  if ((h >> 3) % 5 < 2) t.push('어휘');
+  if ((h >> 5) % 10 < 3) t.push('비판·평가');
+  if ((h >> 7) % 10 < 6) t.push('고배점(3점)');
+  r['문항특성'] = t;
+  var ct = [CHOICE_TRAITS[h % 6]];
+  var second = CHOICE_TRAITS[(h >> 4) % 6];
+  if (second !== ct[0]) ct.push(second);
+  if ((h >> 9) % 3 === 0) {
+    var third = CHOICE_TRAITS[(h >> 6) % 6];
+    if (ct.indexOf(third) === -1) ct.push(third);
+  }
+  r['선지특성'] = ct;
+  return t;
+}
+// 문학 갈래별 구조 흐름·시점 (시연용 추정)
+var LIT_FLOWS = {
+  '시': ['시상 제시', '전개·심화', '정서 집약'],
+  '소설': ['인물·배경 제시', '갈등 전개', '절정·결말'],
+  '수필': ['경험 제시', '사색 전개', '깨달음'],
+  '극': ['발단', '갈등 고조', '해소']
+};
+var VIEWPOINTS = ['전지적 작가 시점', '3인칭 관찰자 시점', '1인칭 주인공 시점', '1인칭 관찰자 시점'];
+function litFlowClass(g) {
+  if (g === '현대시' || g === '고전시가') return '시';
+  if (g === '현대소설' || g === '고전소설') return '소설';
+  if (g === '현대수필' || g === '고전수필') return '수필';
+  return '극';
+}
 function augmentCatalog() {
   CATALOG.forEach(function(r){
+    r['자료구분'] = '독서';
     if (r['영역'] === '주제통합' || r['중분류'] === '복합제재') r['지문구조'] = '(가)·(나) 주제통합';
     else r['지문구조'] = '단일 지문';
     var h = hashStr(r['지문제목']);
-    var t = ['내용 일치'];
-    if (h % 3 !== 1) t.push('추론');
-    if (h % 10 < 7) t.push('보기 적용');
-    if ((h >> 3) % 5 < 2) t.push('어휘');
-    if ((h >> 5) % 10 < 3) t.push('비판·평가');
-    if ((h >> 7) % 10 < 6) t.push('고배점(3점)');
-    r['문항특성'] = t;
-    var ct = [CHOICE_TRAITS[h % 6]];
-    var second = CHOICE_TRAITS[(h >> 4) % 6];
-    if (second !== ct[0]) ct.push(second);
-    if ((h >> 9) % 3 === 0) {
-      var third = CHOICE_TRAITS[(h >> 6) % 6];
-      if (ct.indexOf(third) === -1) ct.push(third);
-    }
-    r['선지특성'] = ct;
+    var t = assignTraits(r, h);
     r['구조흐름'] = FLOWS[h % 5];
+    // 유형 마스터 분류: 지문 유형은 구조 흐름과 정합하게, 문제 유형은 문항 특성에서 유도 (시연용 추정)
+    var ymCand = YM_BY_FLOW[h % 5];
+    r['지문유형'] = ymCand[(h >> 8) % ymCand.length];
+    var ymItems = [];
+    t.forEach(function(x){
+      var mapped = YM_TRAIT_MAP[x];
+      if (mapped && ymItems.indexOf(mapped) === -1) ymItems.push(mapped);
+    });
+    if ((h >> 10) % 10 < 3) ymItems.unshift('전개 방식 파악');
+    if ((h >> 11) % 2 === 0) ymItems.push('핵심 정보 파악');
+    r['문제유형'] = ymItems;
+  });
+  // 문학 작품 카탈로그(2022 개정 교과서 마스터)를 공통 필드로 정규화해 병합
+  LIT_CATALOG.forEach(function(w){
+    var h = hashStr(w['작품명'] + w['저자']);
+    var fc = litFlowClass(w['갈래대']);
+    var rec = {
+      '자료구분': '문학',
+      '지문제목': w['작품명'],
+      '영역': '문학',
+      '중분류': w['갈래대'],
+      '소분류': w['갈래세'] || '',
+      '갈래대': w['갈래대'],
+      '갈래세': w['갈래세'] || '',
+      '작가': w['저자'],
+      '시대대': w['시대대'] || '미상',
+      '시대세': w['시대세'] || '',
+      '교과서': w['교과서'],
+      '교과서수': String(w['교과서수']),
+      '신뢰도': w['신뢰도'],
+      '근거': w['근거'],
+      '시점': fc === '소설' ? VIEWPOINTS[h % 4] : (fc === '극' ? VIEWPOINTS[(h >> 2) % 4] : ''),
+      '학년': '고1·2',
+      '출제기관': '교과서',
+      '응시년도': '2022개정',
+      '시행월': '0',
+      '문항수': '0',
+      '근거등급': '',
+      '출처파일': '2022 개정 교과서 교차매핑 마스터 카탈로그',
+      '문항범위': '',
+      '지문구조': '단일 지문',
+      '구조흐름': LIT_FLOWS[fc],
+      '지문유형': '',
+      '문제유형': []
+    };
+    assignTraits(rec, h);
+    CATALOG.push(rec);
   });
 }
 
@@ -1048,15 +1154,33 @@ var FACETS = [
   { key: '지문구조', label: '지문 구조별', order: ['단일 지문','(가)·(나) 주제통합'] },
   { key: '문항특성', label: '문항 특성별', order: TRAITS, multi: true },
   { key: '선지특성', label: '선지 특성별', order: CHOICE_TRAITS, multi: true },
+  { key: '지문유형', label: '지문 유형', order: YM_PASSAGE_TYPES },
+  { key: '문제유형', label: '문제 유형', order: YM_ITEM_TYPES, multi: true },
   { key: '학년', label: '학년', order: ['고1','고2','고3'] },
   { key: '출제기관', label: '출제기관', order: ['평가원','교육청'] },
   { key: '응시년도', label: '응시년도', order: null, numeric: true },
   { key: '시행월', label: '시행월', order: ['0','3','4','6','7','9','10','11'] },
   { key: '근거등급', label: '근거등급', order: ['기관정의','OCR추정'] },
-  { key: '문항수', label: '문항수', order: null, numeric: true }
+  { key: '문항수', label: '문항수', order: null, numeric: true },
+  // ----- 문학 전용 팩싯 -----
+  { key: '갈래대', label: '갈래별', order: ['현대시','현대소설','현대수필','희곡/극','고전시가','고전소설','고전수필'] },
+  { key: '갈래세', label: '갈래 세부', order: null },
+  { key: '시대대', label: '시대별', order: ['고전','개화기','현대','미상'] },
+  { key: '시대세', label: '시대 세부', order: null },
+  { key: '작가', label: '작가별', order: null },
+  { key: '시점', label: '시점별', order: VIEWPOINTS },
+  { key: '교과서', label: '교과서별', order: null, multi: true, anyOf: true },
+  { key: '신뢰도', label: '태깅 신뢰도', order: ['A','B'] },
+  { key: '교과서수', label: '수록 교과서 수', order: null, numeric: true }
 ];
+// 모드(자료 구분)별로 실제 적용되는 팩싯 키
+var MODE_KEYS = {
+  '독서': ['영역','중분류','소분류','지문구조','문항특성','선지특성','지문유형','문제유형','학년','출제기관','응시년도','시행월','근거등급','문항수'],
+  '문학': ['갈래대','갈래세','시대대','시대세','작가','시점','교과서','신뢰도','교과서수']
+};
+var mode = '독서';
 var MONTH_LABEL = { '0':'0월(예시)','3':'3월','4':'4월','6':'6월','7':'7월','9':'9월','10':'10월','11':'11월' };
-var CAT_CLASS = { '인문·예술':'c-inmun','사회':'c-sahoe','과학·기술':'c-gwahak','주제통합':'c-tonghap','독서론':'c-doksseo' };
+var CAT_CLASS = { '인문·예술':'c-inmun','사회':'c-sahoe','과학·기술':'c-gwahak','주제통합':'c-tonghap','독서론':'c-doksseo','문학':'c-lit' };
 
 var active = {};
 FACETS.forEach(function(f){ active[f.key] = new Set(); });
@@ -1071,32 +1195,51 @@ function optValues(f) {
   if (f.order) return f.order;
   var s = {};
   CATALOG.forEach(function(r){
-    var v = r[f.key];
-    if (v === undefined || v === null || v === '') return;
-    if (f.cleanOnly && v.indexOf('>') !== -1) return;
-    s[v] = (s[v] || 0) + 1;
+    if (r['자료구분'] !== mode) return;
+    var vs = r[f.key];
+    if (vs === undefined || vs === null || vs === '') return;
+    (Array.isArray(vs) ? vs : [vs]).forEach(function(v){
+      if (f.cleanOnly && v.indexOf('>') !== -1) return;
+      s[v] = (s[v] || 0) + 1;
+    });
   });
   return Object.keys(s).sort(function(a,b){
     if (f.numeric) return (+a)-(+b);
     return s[b] - s[a];
   });
 }
-function optLabel(key, v) { return key === '시행월' ? (MONTH_LABEL[v] || v) : v; }
+function optLabel(key, v) {
+  if (key === '시행월') return MONTH_LABEL[v] || v;
+  if (key === '교과서수') return v + '종 수록';
+  return v;
+}
 
 function matchExcept(r, exceptKey) {
+  if (r['자료구분'] !== mode) return false;
+  var keys = MODE_KEYS[mode];
   for (var i = 0; i < FACETS.length; i++) {
     var f = FACETS[i], k = f.key;
     if (k === exceptKey) continue;
+    if (keys.indexOf(k) === -1) continue;
     if (!active[k].size) continue;
     if (f.multi) {
-      var all = true;
-      active[k].forEach(function(v){ if (r[k].indexOf(v) === -1) all = false; });
-      if (!all) return false;
+      if (f.anyOf) {
+        var any = false;
+        active[k].forEach(function(v){ if (r[k].indexOf(v) !== -1) any = true; });
+        if (!any) return false;
+      } else {
+        var all = true;
+        active[k].forEach(function(v){ if (r[k].indexOf(v) === -1) all = false; });
+        if (!all) return false;
+      }
     } else {
       if (!active[k].has(r[k])) return false;
     }
   }
-  if (searchText && r['지문제목'].toLowerCase().indexOf(searchText) === -1) return false;
+  if (searchText) {
+    var hay = (r['지문제목'] + ' ' + (r['작가'] || '')).toLowerCase();
+    if (hay.indexOf(searchText) === -1) return false;
+  }
   return true;
 }
 function matchAll(r) { return matchExcept(r, null); }
@@ -1105,6 +1248,7 @@ function countFor(f, v) {
   var n = 0;
   for (var i = 0; i < CATALOG.length; i++) {
     var r = CATALOG[i];
+    if (r['자료구분'] !== mode || r[f.key] === undefined) continue;
     var hit = f.multi ? (r[f.key].indexOf(v) !== -1) : (r[f.key] === v);
     if (hit && matchExcept(r, f.key)) n++;
   }
@@ -1116,12 +1260,13 @@ function toggleFacet(key, v) {
 }
 function activeFilterCount() {
   var n = 0;
-  FACETS.forEach(function(f){ n += active[f.key].size; });
+  var keys = MODE_KEYS[mode];
+  FACETS.forEach(function(f){ if (keys.indexOf(f.key) !== -1) n += active[f.key].size; });
   return n;
 }
 
 // ===== 빠른 필터 =====
-var QUICK = [
+var QUICK_READING = [
   { key: '학년', v: '고1' }, { key: '학년', v: '고2' }, { key: '학년', v: '고3' },
   { sep: true },
   { key: '영역', v: '인문·예술', label: '인문' }, { key: '영역', v: '사회' },
@@ -1131,9 +1276,19 @@ var QUICK = [
   { key: '문항특성', v: '보기 적용', label: '보기 적용 문제', hl: true },
   { key: '문항특성', v: '고배점(3점)', label: '고배점 세트', hl: true }
 ];
+var QUICK_LIT = [
+  { key: '시대대', v: '고전' }, { key: '시대대', v: '현대' },
+  { sep: true },
+  { key: '갈래대', v: '현대시' }, { key: '갈래대', v: '현대소설' }, { key: '갈래대', v: '현대수필' },
+  { key: '갈래대', v: '희곡/극' },
+  { key: '갈래대', v: '고전시가' }, { key: '갈래대', v: '고전소설' }, { key: '갈래대', v: '고전수필' },
+  { sep: true },
+  { key: '신뢰도', v: 'A', label: '검증 태깅(A)', hl: true }
+];
 function renderQuick() {
   var host = document.getElementById('quickRow');
   var h = '<span class="qlabel">빠른 필터</span>';
+  var QUICK = mode === '문학' ? QUICK_LIT : QUICK_READING;
   QUICK.forEach(function(q, i){
     if (q.sep) { h += '<span class="qsep"></span>'; return; }
     var on = active[q.key].has(q.v);
@@ -1148,7 +1303,7 @@ function toggleFilterPanel() {
   filterOpen = !filterOpen;
   document.getElementById('filterPanel').classList.toggle('hidden', !filterOpen);
 }
-function colOptsHtml(f, opts2) {
+function colOptsHtml(f, drillKey) {
   var h = '';
   optValues(f).forEach(function(v){
     var cnt = countFor(f, v);
@@ -1158,21 +1313,21 @@ function colOptsHtml(f, opts2) {
       '<input type="checkbox"' + (checked ? ' checked' : '') + (disabled ? ' disabled' : '') +
       ' onchange="toggleFacet(\'' + f.key + '\',\'' + esc(v).replace(/'/g, "\\'") + '\')">' +
       '<span>' + esc(optLabel(f.key, v)) + '</span><span class="cnt">' + cnt + '</span></label>';
-    // 제재별: 체크한 중분류 아래 소분류 드릴다운
-    if (opts2 && checked) {
-      var sf = facetByKey('소분류');
+    // 체크한 상위 항목 아래 하위 분류 드릴다운 (독서: 중분류→소분류, 문학: 갈래대→갈래세, 시대대→시대세)
+    if (drillKey && checked) {
+      var sf = facetByKey(drillKey);
       optValues(sf).forEach(function(sv){
         var owner = false;
         for (var i = 0; i < CATALOG.length; i++) {
-          if (CATALOG[i]['중분류'] === v && CATALOG[i]['소분류'] === sv) { owner = true; break; }
+          if (CATALOG[i]['자료구분'] === mode && CATALOG[i][f.key] === v && CATALOG[i][drillKey] === sv) { owner = true; break; }
         }
         if (!owner) return;
         var scnt = countFor(sf, sv);
-        var schecked = active['소분류'].has(sv);
+        var schecked = active[drillKey].has(sv);
         if (scnt === 0 && !schecked) return;
         h += '<label class="opt subopt">' +
           '<input type="checkbox"' + (schecked ? ' checked' : '') +
-          ' onchange="toggleFacet(\'소분류\',\'' + esc(sv).replace(/'/g, "\\'") + '\')">' +
+          ' onchange="toggleFacet(\'' + drillKey + '\',\'' + esc(sv).replace(/'/g, "\\'") + '\')">' +
           '<span>' + esc(sv) + '</span><span class="cnt">' + scnt + '</span></label>';
       });
     }
@@ -1181,18 +1336,37 @@ function colOptsHtml(f, opts2) {
 }
 function renderFilterCols() {
   var host = document.getElementById('filterCols');
-  var cols = [
-    { f: facetByKey('중분류'), head: '제재별', cap: '무엇을 다루는가 · 체크 시 소분류가 열립니다', drill: true },
-    { f: facetByKey('지문구조'), head: '지문 구조별', cap: '어떻게 전개되는가', gen: true },
-    { f: facetByKey('문항특성'), head: '문항 특성별', cap: '어떤 발문이 붙는가 · 모두 포함 기준', gen: true },
-    { f: facetByKey('선지특성'), head: '선지 특성별', cap: '어떻게 틀리게 만드는가 · 모두 포함 기준', gen: true }
-  ];
+  var cols;
+  if (mode === '문학') {
+    cols = [
+      { f: facetByKey('갈래대'), drill: '갈래세', head: '갈래별', cap: '어떤 갈래인가 · 체크 시 세부 갈래가 열립니다' },
+      { f: facetByKey('시대대'), drill: '시대세', head: '시대별', cap: '언제 작품인가 · 체크 시 세부 시대가 열립니다' },
+      { f: facetByKey('작가'), head: '작가별', cap: '수록 작품 수 많은 순' },
+      { f: facetByKey('시점'), head: '시점별', cap: '서사 갈래(소설·극)의 서술 시점', gen: true },
+      { f: facetByKey('교과서'), head: '교과서별', cap: '2022 개정 16종 · 하나라도 수록되면 포함(OR)' }
+    ];
+  } else {
+    cols = [
+      { f: facetByKey('중분류'), head: '제재별', cap: '무엇을 다루는가 · 체크 시 소분류가 열립니다', drill: '소분류' },
+      { f: facetByKey('지문구조'), head: '지문 구조별', cap: '어떻게 전개되는가', gen: true },
+      { f: facetByKey('문항특성'), head: '문항 특성별', cap: '어떤 발문이 붙는가 · 모두 포함 기준', gen: true },
+      { f: facetByKey('선지특성'), head: '선지 특성별', cap: '어떻게 틀리게 만드는가 · 모두 포함 기준', gen: true },
+      { f: facetByKey('지문유형'), f2: facetByKey('문제유형'), head: '유형 마스터(신간)', cap: '수능 국어 유형 마스터 선별 기준 · 문제 유형은 모두 포함', gen: true }
+    ];
+  }
   var h = '';
   cols.forEach(function(c){
     h += '<div class="fcol"><div class="fhead">' + esc(c.head) +
       (c.gen ? ' <span class="badge gen">시연용</span>' : '') + '</div>' +
       '<div class="fcap">' + esc(c.cap) + '</div>' +
-      '<div class="opts">' + colOptsHtml(c.f, c.drill) + '</div></div>';
+      '<div class="opts">';
+    if (c.f2) {
+      h += '<div class="fsub">지문 유형 7</div>' + colOptsHtml(c.f) +
+        '<div class="fsub">문제 유형 7</div>' + colOptsHtml(c.f2);
+    } else {
+      h += colOptsHtml(c.f, c.drill);
+    }
+    h += '</div></div>';
   });
   host.innerHTML = h;
 }
@@ -1240,20 +1414,71 @@ document.addEventListener('click', function(e){
   }
 });
 function renderSrcRow() {
-  document.getElementById('srcRow').innerHTML =
-    '<span class="qlabel">출처·규모 <em class="qsub">복수 선택</em></span>' +
-    srcMultiHtml('출제기관', '출제기관 전체') +
-    srcMultiHtml('응시년도', '응시년도 전체') +
-    srcMultiHtml('시행월', '시행월 전체') +
-    srcMultiHtml('근거등급', '근거등급 전체') +
-    srcMultiHtml('문항수', '문항수 전체') +
+  var h;
+  if (mode === '문학') {
+    h = '<span class="qlabel">수록·신뢰도 <em class="qsub">복수 선택</em></span>' +
+      srcMultiHtml('교과서수', '수록 교과서 수 전체') +
+      srcMultiHtml('신뢰도', '태깅 신뢰도 전체') +
+      srcMultiHtml('갈래세', '갈래 세부 전체') +
+      srcMultiHtml('시대세', '시대 세부 전체');
+  } else {
+    h = '<span class="qlabel">출처·규모 <em class="qsub">복수 선택</em></span>' +
+      srcMultiHtml('출제기관', '출제기관 전체') +
+      srcMultiHtml('응시년도', '응시년도 전체') +
+      srcMultiHtml('시행월', '시행월 전체') +
+      srcMultiHtml('근거등급', '근거등급 전체') +
+      srcMultiHtml('문항수', '문항수 전체');
+  }
+  document.getElementById('srcRow').innerHTML = h +
     '<button class="reset-link" onclick="resetAll()">전체 초기화</button>';
+}
+// ===== 자료 구분(모드) 탭 =====
+function renderModeTabs() {
+  var host = document.getElementById('modeTabs');
+  var nR = 0, nL = 0;
+  CATALOG.forEach(function(r){ if (r['자료구분'] === '문학') nL++; else nR++; });
+  host.innerHTML =
+    '<button class="mode-tab' + (mode === '독서' ? ' active' : '') + '" onclick="switchMode(\'독서\')">독서 기출<span class="mnum">' + nR.toLocaleString() + '지문</span></button>' +
+    '<button class="mode-tab' + (mode === '문학' ? ' active' : '') + '" onclick="switchMode(\'문학\')">문학 작품<span class="mnum">' + nL.toLocaleString() + '작품 · 2022 개정 교과서</span></button>';
+}
+function switchMode(m) {
+  if (mode === m) return;
+  mode = m;
+  expandedGi = -1;
+  openSrcKey = null;
+  document.getElementById('search').placeholder = m === '문학'
+    ? '작품명·작가로 검색하세요 (필터와 함께 적용)'
+    : '지문 제목으로 검색하세요 (필터와 함께 적용)';
+  renderSortSel();
+  renderModeTabs();
+  renderAll();
+}
+// 모드별 정렬 옵션
+function renderSortSel() {
+  var sel = document.getElementById('sortSel');
+  var opts = mode === '문학'
+    ? [['tbcount','수록 교과서 많은순'],['eraOld','시대 오래된순'],['eraNew','시대 최신순'],['title','제목 가나다순']]
+    : [['recent','최신 시행순'],['old','오래된 시행순'],['items','문항수 많은순'],['title','제목 가나다순']];
+  sel.innerHTML = opts.map(function(o){ return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+  sortMode = opts[0][0];
+  sel.value = sortMode;
+}
+// 시대 정렬 순위: 세부 시대 문자열을 연대 축으로 환산 (시연용 개산)
+var ERA_RANK = { '상고': 0, '고구려': 1, '백제': 1, '신라': 1, '가야': 1, '삼국': 1, '통일신라': 2, '고려': 3, '제주': 3,
+  '고전': 4, '조선': 4, '조선전기': 4, '조선후기': 5, '개화기': 6, '근대': 6, '현대': 12, '미상': 99 };
+function eraRank(r) {
+  var s = r['시대세'] || r['시대대'] || '미상';
+  var m = s.match(/(\d{3,4})년대/);
+  if (m) return 7 + (parseInt(m[1], 10) - 1900) / 100;
+  if (ERA_RANK[s] !== undefined) return ERA_RANK[s];
+  return ERA_RANK[r['시대대']] !== undefined ? ERA_RANK[r['시대대']] : 99;
 }
 
 function badgesFor(r) {
   var html = '';
   if (r['지문제목'].indexOf('[생성]') !== -1) html += ' <span class="badge gen">생성</span>';
   if (r['근거등급'] === 'OCR추정') html += ' <span class="badge est">추정</span>';
+  if (r['자료구분'] === '문학' && r['신뢰도'] === 'B') html += ' <span class="badge est">추정 태깅</span>';
   return html;
 }
 function cleanTitle(t) { return t.replace('[생성]', '').trim(); }
@@ -1265,6 +1490,9 @@ function sortRows(rows) {
     if (m === 'recent') return (+b['응시년도'] - +a['응시년도']) || (+b['시행월'] - +a['시행월']);
     if (m === 'old') return (+a['응시년도'] - +b['응시년도']) || (+a['시행월'] - +b['시행월']);
     if (m === 'items') return (+b['문항수'] - +a['문항수']);
+    if (m === 'tbcount') return (+b['교과서수'] - +a['교과서수']);
+    if (m === 'eraOld') return eraRank(a) - eraRank(b);
+    if (m === 'eraNew') return eraRank(b) - eraRank(a);
     return cleanTitle(a['지문제목']).localeCompare(cleanTitle(b['지문제목']), 'ko');
   });
 }
@@ -1293,23 +1521,36 @@ function renderCards() {
     var gi = CATALOG.indexOf(r);
     var inb = basket.indexOf(gi) !== -1;
     var open = expandedGi === gi;
+    var isLit = r['자료구분'] === '문학';
     var tags = '';
     var ms = midSub(r);
     if (ms) tags += '<span class="ptag">' + esc(ms) + '</span>';
-    if (r['지문구조'] !== '단일 지문') tags += '<span class="ptag hl">' + esc(r['지문구조']) + '</span>';
-    r['문항특성'].forEach(function(t){
-      if (t === '보기 적용' || t === '고배점(3점)') tags += '<span class="ptag hl">' + esc(t) + '</span>';
-      else tags += '<span class="ptag">' + esc(t) + '</span>';
-    });
-    var srcLine = r['학년'] + ' · ' + r['출제기관'] + ' · ' + r['응시년도'] +
-      (r['시행월'] !== '0' ? '.' + r['시행월'] : '');
+    if (isLit) {
+      var era = r['시대세'] || r['시대대'];
+      if (era) tags += '<span class="ptag hl">' + esc(era) + '</span>';
+      if (r['시점']) tags += '<span class="ptag warn">' + esc(r['시점']) + '</span>';
+    } else {
+      tags += '<span class="ptag ym">' + esc(r['지문유형']) + '</span>';
+      if (r['지문구조'] !== '단일 지문') tags += '<span class="ptag hl">' + esc(r['지문구조']) + '</span>';
+      r['문항특성'].forEach(function(t){
+        if (t === '보기 적용' || t === '고배점(3점)') tags += '<span class="ptag hl">' + esc(t) + '</span>';
+        else tags += '<span class="ptag">' + esc(t) + '</span>';
+      });
+    }
+    var srcLine = isLit
+      ? r['작가'] + ' · 교과서 ' + r['교과서수'] + '종 수록'
+      : r['학년'] + ' · ' + r['출제기관'] + ' · ' + r['응시년도'] +
+        (r['시행월'] !== '0' ? '.' + r['시행월'] : '');
+    var stat = isLit
+      ? '<div class="pv">' + esc(r['교과서수']) + '종 수록</div><div class="pk">신뢰도 ' + esc(r['신뢰도']) + '</div>'
+      : '<div class="pv">' + esc(r['문항수']) + '문항</div><div class="pk">' + esc(r['근거등급']) + '</div>';
     h += '<div class="pcard' + (inb ? ' inbasket' : '') + (open ? ' open' : '') + '" onclick="toggleExpand(' + gi + ')">' +
       '<div class="prow">' +
       '<span class="cat-badge ' + (CAT_CLASS[r['영역']] || 'c-doksseo') + '">' + esc(r['영역'].split('·')[0]) + '</span>' +
       '<div class="pmain"><div class="ptitle-line"><span class="ptitle">' + esc(cleanTitle(r['지문제목'])) + '</span>' +
       badgesFor(r) + '<span class="psrc">' + esc(srcLine) + '</span></div>' +
       '<div class="ptags">' + tags + '</div></div>' +
-      '<div class="pstat"><div class="pv">' + esc(r['문항수']) + '문항</div><div class="pk">' + esc(r['근거등급']) + '</div></div>' +
+      '<div class="pstat">' + stat + '</div>' +
       '<button class="pick-btn" onclick="event.stopPropagation();toggleBasket(' + gi + ')">' + (inb ? '바구니에서 빼기' : '담기') + '</button>' +
       '</div>';
     if (open) {
@@ -1318,17 +1559,33 @@ function renderCards() {
         if (i > 0) flow += '<span class="farrow">→</span>';
         flow += '<span class="fchip">' + esc(step) + '</span>';
       });
-      var prof = '';
-      r['문항특성'].forEach(function(t){ prof += '<span class="ptag hl">' + esc(t) + '</span>'; });
-      r['선지특성'].forEach(function(t){ prof += '<span class="ptag warn">' + esc(t) + '</span>'; });
-      h += '<div class="pdetail">' +
-        '<div><div class="dhead">지문 구조 <span class="badge gen">시연용 추정</span></div>' +
-        '<div class="flow">' + flow + '</div>' +
-        '<div class="dmeta">' + esc(r['지문구조']) + ' · 출처 ' + esc(r['출처파일']) + ' · 문항 범위 ' + esc(r['문항범위'] || '-') + '</div></div>' +
-        '<div><div class="dhead">문항·선지 프로필 <span class="badge gen">시연용 추정</span></div>' +
-        '<div class="profile-tags">' + prof + '</div>' +
-        '<div class="dmeta">발문 특성(보라)과 오답 설계 방식(주황)을 함께 표시합니다. 원문항 연동 후 실측 라벨로 대체됩니다.</div></div>' +
-        '</div>';
+      if (isLit) {
+        var books = '';
+        r['교과서'].forEach(function(b){ books += '<span class="ptag">' + esc(b) + '</span>'; });
+        h += '<div class="pdetail">' +
+          '<div><div class="dhead">작품 정보</div>' +
+          '<div class="flow">' + flow + '</div>' +
+          '<div class="dmeta">작가 <b>' + esc(r['작가']) + '</b> · 갈래 ' + esc(r['갈래대']) + (r['갈래세'] ? '(' + esc(r['갈래세']) + ')' : '') +
+          ' · 시대 ' + esc(r['시대대']) + (r['시대세'] ? '(' + esc(r['시대세']) + ')' : '') +
+          (r['시점'] ? ' · ' + esc(r['시점']) + ' <span class="badge gen">시연용 추정</span>' : '') + '</div></div>' +
+          '<div><div class="dhead">수록 교과서 ' + esc(r['교과서수']) + '종</div>' +
+          '<div class="profile-tags">' + books + '</div>' +
+          '<div class="dmeta">태깅 신뢰도 ' + esc(r['신뢰도']) + ' · ' + esc(r['근거'] || '근거 미기재') + '</div></div>' +
+          '</div>';
+      } else {
+        var prof = '';
+        r['문항특성'].forEach(function(t){ prof += '<span class="ptag hl">' + esc(t) + '</span>'; });
+        r['선지특성'].forEach(function(t){ prof += '<span class="ptag warn">' + esc(t) + '</span>'; });
+        h += '<div class="pdetail">' +
+          '<div><div class="dhead">지문 구조 <span class="badge gen">시연용 추정</span></div>' +
+          '<div class="flow">' + flow + '</div>' +
+          '<div class="dmeta">' + esc(r['지문구조']) + ' · 출처 ' + esc(r['출처파일']) + ' · 문항 범위 ' + esc(r['문항범위'] || '-') + '</div></div>' +
+          '<div><div class="dhead">문항·선지 프로필 <span class="badge gen">시연용 추정</span></div>' +
+          '<div class="profile-tags">' + prof + '</div>' +
+          '<div class="dmeta">발문 특성(보라)과 오답 설계 방식(주황)을 함께 표시합니다. 원문항 연동 후 실측 라벨로 대체됩니다.</div>' +
+          '<div class="dmeta">유형 마스터: 지문 유형 <b>' + esc(r['지문유형']) + '</b> · 문제 유형 ' + esc(r['문제유형'].join(', ')) + '</div></div>' +
+          '</div>';
+      }
     }
     h += '</div>';
   });
@@ -1360,7 +1617,8 @@ function balanceHtml(hostLabel) {
   if (!basket.length) return '<div class="bal-head"><span>구성 균형</span></div><div class="rail-empty">지문을 담으면 영역 균형이 표시됩니다.</div>';
   var dist = {};
   basket.forEach(function(gi){
-    var a = CATALOG[gi]['영역'];
+    var r = CATALOG[gi];
+    var a = r['자료구분'] === '문학' ? '문학·' + r['중분류'] : r['영역'];
     dist[a] = (dist[a] || 0) + 1;
   });
   var h = '<div class="bal-head"><span>구성 균형</span><span>' + (hostLabel || '영역 기준') + '</span></div>';
@@ -1394,9 +1652,12 @@ function renderRail() {
     var h = '';
     basket.forEach(function(gi, i){
       var r = CATALOG[gi];
+      var riMeta = r['자료구분'] === '문학'
+        ? '문학 · ' + r['중분류'] + ' · ' + r['작가']
+        : r['영역'] + ' · ' + r['학년'] + ' · ' + r['응시년도'];
       h += '<div class="rail-item"><span class="ri-no">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' +
         '<div class="ri-main"><div class="ri-title">' + esc(cleanTitle(r['지문제목'])) + '</div>' +
-        '<div class="ri-meta">' + esc(r['영역']) + ' · ' + esc(r['학년']) + ' · ' + esc(r['응시년도']) + '</div></div>' +
+        '<div class="ri-meta">' + esc(riMeta) + '</div></div>' +
         '<button class="ri-x" title="빼기" onclick="toggleBasket(' + gi + ')">✕</button></div>';
     });
     list.innerHTML = h;
@@ -1414,15 +1675,25 @@ function renderBasketScreen() {
     var h = '';
     basket.forEach(function(gi, i){
       var r = CATALOG[gi];
+      var isLit = r['자료구분'] === '문학';
       var tags = '';
       var ms = midSub(r);
       if (ms) tags += '<span class="ptag">' + esc(ms) + '</span>';
-      r['문항특성'].slice(0, 4).forEach(function(t){ tags += '<span class="ptag">' + esc(t) + '</span>'; });
-      r['선지특성'].forEach(function(t){ tags += '<span class="ptag warn">' + esc(t) + '</span>'; });
+      if (isLit) {
+        var era = r['시대세'] || r['시대대'];
+        if (era) tags += '<span class="ptag hl">' + esc(era) + '</span>';
+        if (r['시점']) tags += '<span class="ptag warn">' + esc(r['시점']) + '</span>';
+      } else {
+        r['문항특성'].slice(0, 4).forEach(function(t){ tags += '<span class="ptag">' + esc(t) + '</span>'; });
+        r['선지특성'].forEach(function(t){ tags += '<span class="ptag warn">' + esc(t) + '</span>'; });
+      }
+      var biMeta = isLit
+        ? r['작가'] + ' · 교과서 ' + r['교과서수'] + '종 수록 · 신뢰도 ' + r['신뢰도']
+        : r['학년'] + ' · ' + r['출제기관'] + ' · ' + r['응시년도'] + ' · ' + r['지문구조'];
       h += '<div class="bk-item"><span class="bi-no">' + (i + 1) + '</span>' +
         '<span class="cat-badge ' + (CAT_CLASS[r['영역']] || 'c-doksseo') + '">' + esc(r['영역'].split('·')[0]) + '</span>' +
         '<div class="bi-main"><div class="bi-title">' + esc(cleanTitle(r['지문제목'])) + badgesFor(r) + '</div>' +
-        '<div class="bi-meta">' + esc(r['학년']) + ' · ' + esc(r['출제기관']) + ' · ' + esc(r['응시년도']) + ' · ' + esc(r['지문구조']) + '</div>' +
+        '<div class="bi-meta">' + esc(biMeta) + '</div>' +
         '<div class="bi-tags">' + tags + '</div></div>' +
         '<div class="bi-stat"><div class="pv">' + esc(r['문항수']) + '문항</div><div class="pk">파생 세트 60항</div></div>' +
         '<button class="pick-btn" onclick="toggleBasket(' + gi + ');renderBasketScreen();renderBkRail();">빼기</button>' +
@@ -1480,6 +1751,9 @@ var STEM_TPL = {
   '비판·평가': '윗글의 관점을 <보기>의 입장에서 평가한 내용으로 가장 적절한 것은?'
 };
 function passageSource(r) {
+  if (r['자료구분'] === '문학') {
+    return r['작가'] + ' · ' + (r['시대세'] || r['시대대']) + ' · 2022 개정 교과서 ' + r['교과서수'] + '종 수록';
+  }
   var mon = r['시행월'] !== '0' ? r['시행월'] + '월 ' : '';
   return r['학년'] + ' ' + r['응시년도'] + '학년도 ' + mon + r['출제기관'];
 }
@@ -1491,9 +1765,16 @@ function buildTemplateModel(r) {
   var ct = r['선지특성'];
   var startNo = parseInt(String(r['문항범위'] || '1').split('~')[0], 10) || 1;
   var midsub = (r['중분류'] && r['중분류'] !== '미분류') ? r['중분류'] : r['영역'];
-  var summary = '「' + title + '」는 ' + r['영역'] + '(' + midsub + ') 제재의 ' + r['지문구조'] +
-    '으로, ' + flow.join(' → ') + ' 흐름의 전개가 추정됩니다. 원 세트에는 문항 ' + r['문항수'] +
-    '개(' + (r['문항범위'] || '범위 미상') + ')가 딸려 있습니다. 지문 원문·문항 텍스트는 DB 연동 후 표시됩니다.';
+  var summary;
+  if (r['자료구분'] === '문학') {
+    summary = '「' + title + '」는 ' + r['작가'] + '의 ' + r['갈래대'] + (r['갈래세'] ? '(' + r['갈래세'] + ')' : '') +
+      ' 작품(' + (r['시대세'] || r['시대대']) + ')으로, ' + flow.join(' → ') + ' 흐름의 전개가 추정됩니다. 2022 개정 교과서 ' +
+      r['교과서수'] + '종에 수록되어 있습니다. 작품 원문·기출 문항 텍스트는 DB 연동 후 표시됩니다.';
+  } else {
+    summary = '「' + title + '」는 ' + r['영역'] + '(' + midsub + ') 제재의 ' + r['지문구조'] +
+      '으로, ' + flow.join(' → ') + ' 흐름의 전개가 추정됩니다. 원 세트에는 문항 ' + r['문항수'] +
+      '개(' + (r['문항범위'] || '범위 미상') + ')가 딸려 있습니다. 지문 원문·문항 텍스트는 DB 연동 후 표시됩니다.';
+  }
   var useTraits = traits.slice(0, 3);
   if (!useTraits.length) useTraits = ['내용 일치'];
   var original_items = useTraits.map(function(t, i){
@@ -1583,9 +1864,12 @@ function refreshPickedBanners() {
     if (!el) return;
     if (picked) {
       el.className = 'picked-banner';
+      var pickedMeta = picked['자료구분'] === '문학'
+        ? esc(picked['작가']) + ' / ' + esc(picked['중분류']) + ' / ' + esc(picked['시대세'] || picked['시대대']) + ' / 교과서 ' + esc(picked['교과서수']) + '종 수록'
+        : esc(picked['출제기관']) + ' / ' + esc(picked['영역']) + ' / ' + esc(picked['학년']) + ' / ' + esc(picked['응시년도']) + ' / ' + esc(picked['문항수']) + '문항';
       el.innerHTML = basketSummaryHtml() +
         '<br>대표 시연 지문: <b>' + esc(cleanTitle(picked['지문제목'])) + '</b>' + badgesFor(picked) +
-        ' · ' + esc(picked['출제기관']) + ' / ' + esc(picked['영역']) + ' / ' + esc(picked['학년']) + ' / ' + esc(picked['응시년도']) + ' / ' + esc(picked['문항수']) + '문항' +
+        ' · ' + pickedMeta +
         demoNoteHtml();
     } else if (basket.length) {
       el.className = 'picked-banner';
@@ -2172,7 +2456,10 @@ function renderSheet() {
   if (sheetType === 'toc') {
     body = tocSheetHtml();
   } else if (sheetType === 'problem') {
-    body = '<div class="cols2"><span class="sect-badge">독서 · ' + esc(picked ? picked['영역'] : '인문·예술') + '</span>' +
+    var sectLabel = picked && picked['자료구분'] === '문학'
+      ? '문학 · ' + picked['중분류']
+      : '독서 · ' + (picked ? picked['영역'] : '인문·예술');
+    body = '<div class="cols2"><span class="sect-badge">' + esc(sectLabel) + '</span>' +
       '<div class="passage-block"><span class="plabel">[지문]</span>' + esc(p.summary) + '</div>';
     vs.forEach(function(v){
       var ch = ''; v.choices.forEach(function(c){ ch += '<li>' + esc(c) + '</li>'; });
@@ -2328,6 +2615,7 @@ document.getElementById('sortSel').addEventListener('change', function(e){
   renderCards();
 });
 document.getElementById('genBtn').addEventListener('click', genDrafts);
+renderModeTabs();
 renderWizard();
 renderHeader();
 renderAll();
