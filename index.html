@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="auth-gate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이감 콘텐츠 스튜디오 — 기출 지문·문항 뱅크</title>
+<style>
+  :root {
+    /* 이감 공식 CI: YIGAM Purple #400099 · Red #eb0041 · Gray #1e1e2d · Lime #3cd52e */
+    --bg: #f6f5f8;
+    --panel: #ffffff;
+    --line: #e7e4ee;
+    --line-strong: #d3cfdd;
+    --ink: #1e1e2d;            /* YIGAM Gray */
+    --muted: #6b6875;
+    --brand: #400099;          /* YIGAM Purple (Primary) */
+    --brand-deep: #2d006b;
+    --brand-soft: #e9e1f7;
+    --brand-fade: #f4f0fb;
+    --lime: #3cd52e;           /* YIGAM Lime: 바구니 카운트·CTA */
+    --lime-ink: #12300d;
+    --side-bg: #1e1e2d;        /* YIGAM Gray 사이드바 */
+    --side-ink: #f0edf6;
+    --side-muted: #8f8a9e;
+    --side-line: #32324a;
+    --side-card: #29293c;
+    --warn: #8a5a10;
+    --warn-soft: #f6e5bb;
+    --danger: #d6003b;         /* YIGAM Red 계열 */
+    --danger-soft: #fcdce6;
+    --gen: #47517b;            /* 슬레이트: 자동 생성물·시연용 추정 */
+    --gen-soft: #e0e5f5;
+    --ok: #2f6b3a;
+    --ok-soft: #d6ecd6;
+    --surface: #f8f7fa;
+    --surface-2: #efedf3;
+    --tint: #eceaf1;
+    /* 영역 카테고리 틴트 */
+    --cat-inmun: #efe7fd;  --cat-inmun-ink: #571fb0;
+    --cat-sahoe: #fdeedd;  --cat-sahoe-ink: #8a4a08;
+    --cat-gwahak: #ddf1ec; --cat-gwahak-ink: #0e5c4e;
+    --cat-tonghap: #e2ecfb; --cat-tonghap-ink: #234f8f;
+    --cat-doksseo: #eceaf1; --cat-doksseo-ink: #4b4756;
+    --r-card: 12px;
+    --r-ctl: 9px;
+    --r-pill: 9999px;
+    --shadow-card: 0 1px 2px rgba(28,22,40,.05), 0 4px 16px rgba(28,22,40,.06);
+    --font-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141218;
+      --panel: #1e1b26;
+      --line: #322d40;
+      --line-strong: #453f56;
+      --ink: #eae7f1;
+      --muted: #9d98ab;
+      --brand: #a06dff;
+      --brand-deep: #c0a1ff;
+      --brand-soft: #33235c;
+      --brand-fade: #241d3a;
+      --lime: #3cd52e;
+      --lime-ink: #0e2a0a;
+      --side-bg: #14141f;
+      --side-ink: #f0edf6;
+      --side-muted: #8f8a9e;
+      --side-line: #28283c;
+      --side-card: #202030;
+      --warn: #dcb562;
+      --warn-soft: #3c3013;
+      --danger: #ff5c85;
+      --danger-soft: #47172a;
+      --gen: #9fb0dd;
+      --gen-soft: #262e45;
+      --ok: #90c493;
+      --ok-soft: #1f3a22;
+      --surface: #262230;
+      --surface-2: #2e2938;
+      --tint: #2b2735;
+      --cat-inmun: #322350;   --cat-inmun-ink: #c9aaff;
+      --cat-sahoe: #40300f;   --cat-sahoe-ink: #e8bf7d;
+      --cat-gwahak: #143a32;  --cat-gwahak-ink: #7fd0bd;
+      --cat-tonghap: #1d2c45; --cat-tonghap-ink: #93b6ea;
+      --cat-doksseo: #2b2735; --cat-doksseo-ink: #b3adc2;
+      --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 4px 16px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141218;
+    --panel: #1e1b26;
+    --line: #322d40;
+    --line-strong: #453f56;
+    --ink: #eae7f1;
+    --muted: #9d98ab;
+    --brand: #a06dff;
+    --brand-deep: #c0a1ff;
+    --brand-soft: #33235c;
+    --brand-fade: #241d3a;
+    --lime: #3cd52e;
+    --lime-ink: #0e2a0a;
+    --side-bg: #14141f;
+    --side-ink: #f0edf6;
+    --side-muted: #8f8a9e;
+    --side-line: #28283c;
+    --side-card: #202030;
+    --warn: #dcb562;
+    --warn-soft: #3c3013;
+    --danger: #ff5c85;
+    --danger-soft: #47172a;
+    --gen: #9fb0dd;
+    --gen-soft: #262e45;
+    --ok: #90c493;
+    --ok-soft: #1f3a22;
+    --surface: #262230;
+    --surface-2: #2e2938;
+    --tint: #2b2735;
+    --cat-inmun: #322350;   --cat-inmun-ink: #c9aaff;
+    --cat-sahoe: #40300f;   --cat-sahoe-ink: #e8bf7d;
+    --cat-gwahak: #143a32;  --cat-gwahak-ink: #7fd0bd;
+    --cat-tonghap: #1d2c45; --cat-tonghap-ink: #93b6ea;
+    --cat-doksseo: #2b2735; --cat-doksseo-ink: #b3adc2;
+    --shadow-card: 0 1px 2px rgba(0,0,0,.35), 0 4px 16px rgba(0,0,0,.3);
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f5f8;
+    --panel: #ffffff;
+    --line: #e7e4ee;
+    --line-strong: #d3cfdd;
+    --ink: #1e1e2d;
+    --muted: #6b6875;
+    --brand: #400099;
+    --brand-deep: #2d006b;
+    --brand-soft: #e9e1f7;
+    --brand-fade: #f4f0fb;
+    --lime: #3cd52e;
+    --lime-ink: #12300d;
+    --side-bg: #1e1e2d;
+    --side-ink: #f0edf6;
+    --side-muted: #8f8a9e;
+    --side-line: #32324a;
+    --side-card: #29293c;
+    --warn: #8a5a10;
+    --warn-soft: #f6e5bb;
+    --danger: #d6003b;
+    --danger-soft: #fcdce6;
+    --gen: #47517b;
+    --gen-soft: #e0e5f5;
+    --ok: #2f6b3a;
+    --ok-soft: #d6ecd6;
+    --surface: #f8f7fa;
+    --surface-2: #efedf3;
+    --tint: #eceaf1;
+    --cat-inmun: #efe7fd;  --cat-inmun-ink: #571fb0;
+    --cat-sahoe: #fdeedd;  --cat-sahoe-ink: #8a4a08;
+    --cat-gwahak: #ddf1ec; --cat-gwahak-ink: #0e5c4e;
+    --cat-tonghap: #e2ecfb; --cat-tonghap-ink: #234f8f;
+    --cat-doksseo: #eceaf1; --cat-doksseo-ink: #4b4756;
+    --shadow-card: 0 1px 2px rgba(28,22,40,.05), 0 4px 16px rgba(28,22,40,.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  button, input, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  .app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+
+  /* ===== 사이드바 ===== */
+  aside.side {
+    background: var(--side-bg); color: var(--side-ink);
+    padding: 18px 14px; display: flex; flex-direction: column; gap: 16px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .side-brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px; }
+  .side-brand .mark {
+    background: var(--brand); color: #fff; font-weight: 800; font-size: 14px;
+    padding: 5px 10px; border-radius: 9px; letter-spacing: .02em;
+  }
+  .side-brand .bname { font-weight: 800; font-size: 14.5px; letter-spacing: -0.01em; }
+  .side-brand .bsub { font-size: 9.5px; color: var(--side-muted); letter-spacing: .16em; margin-top: 1px; }
+
+  .proj-card {
+    background: var(--side-card); border: 1px solid var(--side-line); border-radius: 11px;
+    padding: 11px 13px;
+  }
+  .proj-card .plabel { font-size: 10px; color: var(--side-muted); letter-spacing: .1em; margin-bottom: 4px; }
+  .proj-card .pname { font-weight: 800; font-size: 14px; }
+  .proj-card .pmeta { font-size: 11px; color: var(--side-muted); margin-top: 2px; }
+
+  nav.side-nav { display: flex; flex-direction: column; gap: 4px; }
+  .snav {
+    display: flex; align-items: center; gap: 9px;
+    background: none; border: none; color: var(--side-ink);
+    padding: 9px 11px; border-radius: 9px; font: inherit; font-size: 13px;
+    cursor: pointer; text-align: left; width: 100%;
+  }
+  .snav:hover { background: var(--side-card); }
+  .snav.active { background: var(--brand); color: #fff; font-weight: 700; }
+  .snav .no { font-size: 10.5px; color: var(--side-muted); font-variant-numeric: tabular-nums; width: 18px; }
+  .snav.active .no { color: rgba(255,255,255,.75); }
+  .snav .nm { flex: 1; }
+  .snav .cnt {
+    font-size: 11px; color: var(--side-muted); font-variant-numeric: tabular-nums;
+  }
+  .snav.active .cnt { color: #fff; font-weight: 700; }
+  .snav .cnt.pill { background: var(--lime); color: var(--lime-ink); border-radius: var(--r-pill); padding: 0 7px; line-height: 17px; font-weight: 800; }
+  .snav.active .cnt.pill { background: rgba(255,255,255,.22); }
+  .snav .warnpill { font-size: 9.5px; background: var(--danger-soft); color: var(--danger); border-radius: var(--r-pill); padding: 0 6px; line-height: 15px; }
+
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+  .ready { padding: 0 4px; }
+  .ready .rrow { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--side-muted); margin-bottom: 5px; }
+  .ready .rrow b { color: var(--side-ink); font-variant-numeric: tabular-nums; }
+  .ready .rbar { height: 5px; background: var(--side-card); border-radius: var(--r-pill); overflow: hidden; }
+  .ready .rbar > span { display: block; height: 100%; background: var(--brand); border-radius: var(--r-pill); }
+  .ready .rcap { font-size: 10px; color: var(--side-muted); margin-top: 5px; }
+  .side-user {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--side-card); border-radius: 10px; padding: 9px 11px;
+  }
+  .side-user .avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--brand);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+  }
+  .side-user .uname { font-size: 12.5px; font-weight: 700; }
+  .side-user .urole { font-size: 10.5px; color: var(--side-muted); }
+
+  /* ===== 메인 ===== */
+  .main { padding: 22px 26px 60px; min-width: 0; }
+  .crumb { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .crumb b { color: var(--ink); font-weight: 600; }
+  .head-row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .head-row .titles { flex: 1; min-width: 240px; }
+  .head-row h1 { margin: 0 0 3px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .head-row .sub { color: var(--muted); font-size: 13px; }
+  .head-actions { display: flex; gap: 8px; align-items: center; }
+  .hbtn {
+    border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
+    border-radius: var(--r-pill); padding: 8px 15px; font: inherit; font-weight: 600; cursor: pointer; font-size: 13px;
+  }
+  .hbtn.dark { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+  .hbtn .bnum {
+    background: var(--lime); color: var(--lime-ink); border-radius: var(--r-pill);
+    font-size: 11px; padding: 0 7px; line-height: 17px; margin-left: 6px; font-weight: 800;
+    display: inline-block; vertical-align: 1px;
+  }
+
+  /* 스텝 위저드 */
+  .wizard {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+    padding: 13px 18px; margin-bottom: 16px; box-shadow: var(--shadow-card);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .wstep { display: flex; align-items: center; gap: 8px; background: none; border: none; padding: 3px 6px; font: inherit; cursor: pointer; color: var(--muted); border-radius: 8px; }
+  .wstep:hover { background: var(--surface-2); }
+  .wstep .wnum {
+    width: 21px; height: 21px; border-radius: 50%; border: 1.5px solid var(--line-strong);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .wstep.active { color: var(--ink); font-weight: 700; }
+  .wstep.active .wnum { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .wstep.done .wnum { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  .wline { flex: 1; min-width: 14px; height: 1px; background: var(--line-strong); }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== 화면 1: 탐색 ===== */
+  .explore { display: grid; grid-template-columns: minmax(0,1fr) 296px; gap: 16px; align-items: start; }
+
+  .searchbox {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+    padding: 14px 16px; box-shadow: var(--shadow-card); margin-bottom: 14px;
+  }
+  .search-main { display: flex; gap: 8px; align-items: center; }
+  .search-main .slabel { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .05em; white-space: nowrap; }
+  .search-main input[type=text] {
+    flex: 1; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl);
+    font: inherit; background: var(--surface); color: var(--ink); min-width: 0;
+  }
+  .search-main input[type=text]::placeholder { color: var(--muted); }
+  .filter-toggle {
+    border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink);
+    border-radius: var(--r-pill); padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; font-size: 13px;
+    white-space: nowrap;
+  }
+  .filter-toggle .fnum { background: var(--danger); color: #fff; border-radius: 50%; font-size: 10.5px; width: 17px; line-height: 17px; display: inline-block; text-align: center; margin-left: 6px; vertical-align: 1px; }
+
+  .quick-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 11px; }
+  .quick-row .qlabel { font-size: 11px; color: var(--muted); font-weight: 700; margin-right: 3px; }
+  .qchip {
+    border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
+    border-radius: var(--r-pill); padding: 4px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .qchip:hover { border-color: var(--ink); }
+  .qchip.on { background: var(--ink); border-color: var(--ink); color: var(--panel); font-weight: 700; }
+  .qchip.hl { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+  .qchip.hl.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .qsep { width: 1px; height: 16px; background: var(--line-strong); margin: 0 4px; }
+
+  /* 4열 상세 필터 */
+  .filter-panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); margin-bottom: 14px; overflow: hidden;
+  }
+  .filter-panel.hidden { display: none; }
+  .filter-cols { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .fcol { padding: 13px 16px; border-right: 1px solid var(--line); min-width: 0; }
+  .fcol:last-child { border-right: none; }
+  .fcol .fhead { font-weight: 800; font-size: 13px; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+  .fcol .fcap { font-size: 10.5px; color: var(--muted); margin-bottom: 8px; }
+  .fcol .opts { display: flex; flex-direction: column; gap: 2px; max-height: 210px; overflow-y: auto; }
+  label.opt {
+    display: flex; align-items: center; gap: 7px; padding: 3px 6px; border-radius: 6px;
+    cursor: pointer; font-size: 12.5px;
+  }
+  label.opt:hover { background: var(--surface-2); }
+  label.opt.disabled { color: var(--muted); opacity: .5; cursor: not-allowed; }
+  label.opt .cnt { margin-left: auto; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  label.opt input { margin: 0; }
+  label.opt.subopt { padding-left: 24px; font-size: 12px; color: var(--muted); }
+  label.opt.subopt:hover { color: var(--ink); }
+  input[type=checkbox] { accent-color: var(--brand); }
+  .src-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding: 11px 16px; background: var(--surface);
+  }
+  .src-row .qlabel { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .src-row select {
+    padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl);
+    font: inherit; font-size: 12.5px; background: var(--panel); color: var(--ink);
+  }
+  .src-row .reset-link { margin-left: auto; background: none; border: none; color: var(--brand); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
+  .badge {
+    display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: var(--r-pill);
+    vertical-align: middle; font-weight: 700;
+  }
+  .badge.est { background: var(--warn-soft); color: var(--warn); }
+  .badge.gen { background: var(--gen-soft); color: var(--gen); }
+  .badge.draft { background: var(--tint); color: var(--muted); }
+  .badge.review { background: var(--warn-soft); color: var(--warn); }
+  .badge.done { background: var(--ok-soft); color: var(--ok); }
+  .badge.fixed { background: var(--brand-soft); color: var(--brand); }
+
+  /* 결과 카드 */
+  .result-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .result-head .rtitle { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .04em; }
+  .result-head .rcount { font-size: 17px; font-weight: 800; }
+  .result-head .rcount b { color: var(--brand); font-variant-numeric: tabular-nums; }
+  .result-head .spacer { flex: 1; }
+  .result-head select {
+    padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl);
+    font: inherit; font-size: 12.5px; background: var(--panel); color: var(--ink);
+  }
+  .tagging-note { font-size: 11.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.55; }
+
+  .pcards { display: flex; flex-direction: column; gap: 8px; }
+  .pcard {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); cursor: pointer; overflow: hidden;
+    transition: border-color .12s;
+  }
+  .pcard:hover { border-color: var(--line-strong); }
+  .pcard.inbasket { border-color: var(--brand); box-shadow: inset 3px 0 0 var(--brand), var(--shadow-card); }
+  .pcard .prow { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+  .cat-badge {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 7px; white-space: nowrap;
+  }
+  .cat-badge.c-inmun { background: var(--cat-inmun); color: var(--cat-inmun-ink); }
+  .cat-badge.c-sahoe { background: var(--cat-sahoe); color: var(--cat-sahoe-ink); }
+  .cat-badge.c-gwahak { background: var(--cat-gwahak); color: var(--cat-gwahak-ink); }
+  .cat-badge.c-tonghap { background: var(--cat-tonghap); color: var(--cat-tonghap-ink); }
+  .cat-badge.c-doksseo { background: var(--cat-doksseo); color: var(--cat-doksseo-ink); }
+  .pcard .pmain { flex: 1; min-width: 0; }
+  .pcard .ptitle-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .pcard .ptitle { font-weight: 700; font-size: 14px; }
+  .pcard .psrc { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .pcard .ptags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .ptag {
+    font-size: 10.5px; color: var(--muted); background: var(--tint);
+    border-radius: var(--r-pill); padding: 0 8px; line-height: 18px; white-space: nowrap;
+  }
+  .ptag.hl { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+  .ptag.warn { color: var(--warn); background: var(--warn-soft); font-weight: 600; }
+  .pcard .pstat { text-align: right; white-space: nowrap; }
+  .pcard .pstat .pv { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pcard .pstat .pk { font-size: 10.5px; color: var(--muted); }
+  .pick-btn {
+    border: 1.5px solid var(--brand); background: var(--panel); color: var(--brand);
+    border-radius: var(--r-pill); padding: 6px 14px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+  .pcard.inbasket .pick-btn { background: var(--brand); color: #fff; }
+  .pcard .pdetail {
+    display: none; border-top: 1px dashed var(--line);
+    padding: 12px 14px 13px; background: var(--surface);
+  }
+  .pcard.open .pdetail { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  .pdetail .dhead { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .04em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .pdetail .flow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pdetail .flow .fchip {
+    font-size: 11.5px; background: var(--panel); border: 1px solid var(--line-strong);
+    border-radius: 7px; padding: 3px 9px; white-space: nowrap;
+  }
+  .pdetail .flow .farrow { color: var(--muted); font-size: 11px; }
+  .pdetail .dmeta { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .pdetail .profile-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--r-card); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+  /* 우측 바구니 레일 */
+  .rail { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .rail-card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); padding: 14px 16px;
+  }
+  .rail-card .rc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .rail-card .rc-label { font-size: 10.5px; color: var(--muted); font-weight: 800; letter-spacing: .06em; }
+  .rail-card .rc-title { font-size: 16px; font-weight: 800; }
+  .rail-card .rc-count {
+    margin-left: auto; background: var(--lime); color: var(--lime-ink); border-radius: 50%;
+    width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+    font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  .rail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+  .rail-stats .rst { background: var(--surface); border-radius: 9px; padding: 8px 6px; text-align: center; }
+  .rail-stats .rst .v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rail-stats .rst .k { font-size: 10px; color: var(--muted); }
+  .rail-list { display: flex; flex-direction: column; }
+  .rail-item { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .rail-item:last-child { border-bottom: none; }
+  .rail-item .ri-no { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; width: 16px; }
+  .rail-item .ri-main { flex: 1; min-width: 0; }
+  .rail-item .ri-title { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail-item .ri-meta { font-size: 10.5px; color: var(--muted); }
+  .rail-item .ri-x { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 2px 4px; }
+  .rail-item .ri-x:hover { color: var(--danger); }
+  .rail-empty { font-size: 12px; color: var(--muted); padding: 10px 0 4px; line-height: 1.6; }
+
+  .balance .bal-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 800; letter-spacing: .04em; margin-bottom: 8px; }
+  .bal-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .bal-row .bl { width: 62px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .bal-row .bb { flex: 1; height: 7px; background: var(--tint); border-radius: var(--r-pill); overflow: hidden; }
+  .bal-row .bb > span { display: block; height: 100%; background: var(--brand); border-radius: var(--r-pill); }
+  .bal-row .bv { font-size: 11px; color: var(--ink); font-weight: 700; width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+  .bal-note {
+    background: var(--danger-soft); color: var(--danger); border-radius: 8px;
+    padding: 7px 10px; font-size: 11.5px; line-height: 1.55; margin-top: 8px;
+  }
+  .bal-note.ok { background: var(--ok-soft); color: var(--ok); }
+
+  .cta {
+    display: block; width: 100%;
+    border: none; background: var(--lime); color: var(--lime-ink);
+    border-radius: 11px; padding: 13px 14px; font: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; text-align: left;
+  }
+  .cta .csub { display: block; font-size: 10.5px; font-weight: 600; opacity: .78; margin-top: 1px; }
+  .cta:disabled { background: var(--tint); color: var(--muted); cursor: not-allowed; }
+  .cta.ghost-center { background: none; color: var(--muted); text-align: center; font-size: 12px; font-weight: 600; padding: 6px; }
+
+  /* ===== 공통 카드 (화면 2~6) ===== */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+  .card h2 { margin: 0 0 4px; font-size: 16px; }
+  .card .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .picked-banner {
+    background: var(--brand-fade); border: 1px solid var(--line); border-radius: 9px;
+    padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
+  }
+  .picked-banner b { color: var(--brand); }
+  .none-picked { color: var(--muted); }
+  .navbtns { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; flex-wrap: wrap; }
+  select { border-radius: var(--r-ctl); }
+  .btn {
+    border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: var(--r-pill);
+    padding: 7px 16px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .btn.ghost { background: var(--panel); color: var(--brand); }
+  .btn.muted { border-color: var(--line); background: var(--panel); color: var(--muted); cursor: not-allowed; }
+  .btn.danger { border-color: var(--danger); background: var(--panel); color: var(--danger); }
+  .btn.ok { border-color: var(--ok); background: var(--ok); color: #fff; }
+
+  .passage-banner {
+    background: var(--brand-fade); border: 1px solid var(--line); border-radius: 9px;
+    padding: 12px 14px; margin-bottom: 16px;
+  }
+  .passage-banner .ptitle { font-weight: 700; font-size: 15px; }
+  .passage-banner .psrc { color: var(--brand); font-size: 12px; margin: 2px 0 6px; }
+  .passage-banner .psum { color: var(--ink); font-size: 12px; line-height: 1.6; }
+
+  /* 바구니 화면 (화면 2) */
+  .bk-grid { display: grid; grid-template-columns: minmax(0,1fr) 296px; gap: 16px; align-items: start; }
+  .bk-item {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-card);
+    box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; margin-bottom: 8px;
+  }
+  .bk-item .bi-no { font-size: 12px; color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; width: 20px; }
+  .bk-item .bi-main { flex: 1; min-width: 0; }
+  .bk-item .bi-title { font-weight: 700; }
+  .bk-item .bi-meta { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .bk-item .bi-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .bk-item .bi-stat { text-align: right; white-space: nowrap; }
+  .bk-item .bi-stat .pv { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .bk-item .bi-stat .pk { font-size: 10.5px; color: var(--muted); }
+
+  /* 성분 탭 */
+  .comp-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .comp-tab {
+    border: 1px solid var(--line); background: var(--panel); border-radius: var(--r-pill);
+    padding: 6px 14px; font: inherit; cursor: pointer; color: var(--muted);
+  }
+  .comp-tab.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  .comp-tab .cnt { color: var(--muted); font-size: 12px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .comp-tab.active .cnt { color: var(--brand); }
+
+  /* 성분 카드 */
+  .qcard { border: 1px solid var(--line); border-radius: var(--r-card); padding: 0; margin-bottom: 14px; overflow: hidden; }
+  .qcard .qhead {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .qcard .qhead .qno { font-weight: 700; }
+  .qcard .qhead .qset { color: var(--muted); font-size: 12px; }
+  .qcard .qhead .spacer { flex: 1; }
+  .qcard .qbody { padding: 14px; }
+  .qstem { font-weight: 600; margin-bottom: 10px; }
+  .bogi-box {
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+    background: var(--surface); font-size: 13px; line-height: 1.7; margin-bottom: 12px;
+  }
+  .bogi-box .blabel { font-weight: 700; font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  ol.choices { margin: 0 0 12px; padding-left: 0; list-style: none; counter-reset: ch; }
+  ol.choices li {
+    counter-increment: ch; position: relative; padding: 6px 6px 6px 30px;
+    border-radius: 6px; font-size: 13px; line-height: 1.6;
+  }
+  ol.choices li::before {
+    content: counter(ch, decimal); position: absolute; left: 6px; top: 6px;
+    width: 18px; height: 18px; border: 1px solid var(--line-strong); border-radius: 50%;
+    text-align: center; font-size: 11px; line-height: 18px; color: var(--muted);
+  }
+  ol.choices li.correct { background: var(--ok-soft); }
+  ol.choices li.correct::before { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .rationale {
+    background: var(--surface); border-left: 3px solid var(--line-strong); padding: 8px 12px;
+    font-size: 12px; line-height: 1.7; color: var(--ink); border-radius: 0 6px 6px 0;
+  }
+  .rationale .rlabel { font-weight: 700; color: var(--muted); }
+  .comp-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .comp-actions .btn { padding: 5px 12px; font-size: 13px; }
+  .comp-actions .btn.taken { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .comp-actions .btn.rejected { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .ox-line { display: flex; align-items: baseline; gap: 10px; }
+  .ox-ans { font-weight: 700; color: var(--brand); font-size: 15px; min-width: 20px; }
+  .flag-note {
+    background: var(--warn-soft); color: var(--warn); border-radius: 6px;
+    padding: 6px 10px; font-size: 12px; margin-top: 10px; display: none;
+  }
+  .flag-note.on { display: block; }
+
+  /* 원본 기출 + 파생 조망 */
+  .orig-panel { border: 1px solid var(--line); border-radius: var(--r-card); margin-bottom: 16px; overflow: hidden; }
+  .orig-panel .ohead { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 14px; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .orig-panel .obody { padding: 2px 14px 10px; }
+  .orig-item { border-bottom: 1px dashed var(--line); padding: 12px 0; }
+  .orig-item:last-child { border-bottom: none; }
+  .orig-item .ostem { font-weight: 600; margin-bottom: 8px; }
+  .orig-item .ostem .points { color: var(--danger); font-weight: 700; }
+
+  .derive-strip { border: 1px solid var(--line); background: var(--brand-fade); border-radius: var(--r-card); padding: 12px 14px; margin-bottom: 16px; }
+  .derive-strip .dtitle { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .derive-strip .dtitle b { color: var(--brand); }
+  .derive-tree { list-style: none; margin: 0; padding: 0; }
+  .derive-tree > .droot { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+  .derive-tree .dbranch { display: flex; align-items: baseline; gap: 8px; padding: 5px 0 5px 16px; border-left: 2px solid var(--line-strong); margin-left: 6px; flex-wrap: wrap; }
+  .derive-tree .dbranch .dcount { font-weight: 700; color: var(--brand); min-width: 60px; font-variant-numeric: tabular-nums; }
+  .derive-tree .dbranch .dname { font-weight: 600; min-width: 108px; }
+  .derive-tree .dbranch .ddetail { color: var(--muted); font-size: 12px; }
+
+  /* 통합 집필 (좌우분할) */
+  .compose { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; }
+  .aha-badge { grid-column: 1 / -1; background: var(--gen-soft); color: var(--gen); border-radius: var(--r-ctl); padding: 9px 12px; font-size: 12px; line-height: 1.7; }
+  .aha-badge b { color: var(--gen); }
+  .compose-list { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+  .compose-list .clhead { background: var(--surface); border-bottom: 1px solid var(--line); padding: 9px 12px; font-weight: 700; font-size: 13px; }
+  .compose-row { padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .compose-row:last-child { border-bottom: none; }
+  .compose-row:hover { background: var(--surface-2); }
+  .compose-row.sel { background: var(--brand-fade); box-shadow: inset 3px 0 0 var(--brand); }
+  .compose-row .crno { font-weight: 700; font-size: 12px; color: var(--brand); }
+  .compose-row .crtype { color: var(--muted); font-size: 11px; margin-left: 6px; }
+  .compose-row .crstem { font-size: 13px; margin-top: 3px; }
+  .compose-detail { border: 1px solid var(--line); border-radius: var(--r-card); padding: 14px; }
+  .compose-detail .cdstem { font-weight: 600; margin-bottom: 6px; }
+  .compose-detail .cdans { font-size: 12px; color: var(--ok); font-weight: 700; margin-bottom: 4px; }
+  .explain-layer { border-left: 3px solid var(--brand-soft); padding: 6px 0 6px 12px; margin-bottom: 8px; }
+  .explain-layer .elname { font-weight: 700; font-size: 12px; color: var(--brand); display: block; margin-bottom: 2px; }
+  .explain-layer .eltext { font-size: 13px; line-height: 1.7; }
+  .trap-box { background: var(--warn-soft); border-radius: 8px; padding: 9px 12px; font-size: 12px; line-height: 1.7; margin: 10px 0; }
+  .trap-box .tlabel { font-weight: 700; color: var(--warn); display: block; margin-bottom: 3px; }
+  .cd-section-label { font-weight: 700; font-size: 12px; color: var(--muted); margin: 12px 0 6px; letter-spacing: .03em; }
+  .lactions { display: flex; gap: 6px; margin-top: 10px; }
+  .lactions .btn { padding: 4px 10px; font-size: 12px; }
+
+  /* 검수: 선택률 막대 */
+  .rate-table { margin: 8px 0 4px; }
+  .rate-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .rate-row .rlabel2 { width: 44px; font-size: 12px; color: var(--muted); }
+  .rate-bars { flex: 1; display: flex; gap: 6px; }
+  .rate-cell { flex: 1; }
+  .rate-cell .rbar { height: 22px; border-radius: 4px; background: var(--surface-2); position: relative; }
+  .rate-cell .rbar > span { position: absolute; left: 0; bottom: 0; width: 100%; background: var(--line-strong); border-radius: 4px; }
+  .rate-cell .rbar .deadline { background: none; width: 100%; height: 0; border-top: 1px dashed var(--muted); z-index: 1; border-radius: 0; }
+  .disc { display: block; font-size: 10px; margin-top: 2px; text-align: center; }
+  .disc.pos { color: var(--ok); }
+  .disc.neg { color: var(--warn); }
+  .deadtag { display: block; font-size: 10px; text-align: center; color: var(--danger); background: var(--danger-soft); border-radius: 8px; margin-top: 2px; padding: 0 4px; }
+  .rate-cell.correct .rbar > span { background: var(--ok); }
+  .rate-cell.attractor .rbar > span { background: var(--warn); }
+  .rate-cell .rnum { font-size: 11px; text-align: center; margin-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rate-cell.correct .rnum { color: var(--ok); font-weight: 700; }
+  .rate-cell.attractor .rnum { color: var(--warn); font-weight: 700; }
+  .rate-head { display: flex; gap: 6px; padding-left: 54px; margin-bottom: 4px; }
+  .rate-head .rh { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+  .note-box { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.6; margin: 12px 0; }
+
+  /* 검수: 이력·신호 */
+  .timeline { list-style: none; margin: 6px 0 0; padding: 0; }
+  .timeline .tl-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 6px 0 6px 12px; border-left: 2px solid var(--line); margin-left: 4px; position: relative; }
+  .timeline .tl-item::before { content: ""; position: absolute; left: -5px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .tl-when { font-size: 11px; color: var(--muted); min-width: 38px; font-variant-numeric: tabular-nums; }
+  .tl-actor { font-size: 12px; font-weight: 600; }
+  .tl-action { font-size: 11px; padding: 1px 7px; border-radius: var(--r-pill); }
+  .tl-action.pass { background: var(--ok-soft); color: var(--ok); }
+  .tl-action.reject { background: var(--danger-soft); color: var(--danger); }
+  .tl-action.other { background: var(--tint); color: var(--muted); }
+  .tl-reason { font-size: 12px; color: var(--muted); }
+  .reject-signals { border: 1px solid var(--line); border-radius: var(--r-card); padding: 12px 14px; margin-top: 16px; }
+  .reject-signals .rstitle { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .reject-signals .rscap { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .rsig-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .rsig-row .rsname { min-width: 128px; font-size: 13px; }
+  .rsig-row .rsbar { flex: 1; height: 16px; background: var(--tint); border-radius: 4px; overflow: hidden; }
+  .rsig-row .rsbar > span { display: block; height: 100%; background: var(--warn); border-radius: 4px; }
+  .rsig-row .rscount { font-size: 12px; color: var(--muted); min-width: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+  .ox-bar { display: flex; height: 30px; border-radius: 6px; overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
+  .ox-bar .oxseg { display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); background: var(--tint); min-width: 40px; }
+  .ox-bar .oxseg.correct { background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  .judge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+  .judge-item { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .judge-item h4 { margin: 0 0 8px; font-size: 13px; }
+  .judge-item .evidence { color: var(--muted); font-size: 12px; }
+  .judge-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+  /* 조판·출력 */
+  .fmt-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 14px; flex-wrap: wrap; }
+  .fmt-badge { font-size: 12px; background: var(--brand-soft); color: var(--brand); border-radius: var(--r-pill); padding: 3px 10px; }
+  .layout-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .disclaimer { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+  .paper-scroll { background: var(--surface-2); border-radius: var(--r-card); padding: 24px; overflow: auto; }
+
+  /* A4 시트: 실물 종이 은유로 라이트·다크 공통 흰색 고정 */
+  .a4 {
+    width: 210mm; min-height: 297mm; background: #fff; margin: 0 auto;
+    padding: 14mm 13mm; box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    color: #111; font-size: 10.5pt; line-height: 1.5;
+    display: flex; flex-direction: column;
+    font-variant-numeric: tabular-nums;
+  }
+  .a4 .sheet-head {
+    border-bottom: 1.5px solid #111; padding-bottom: 6px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .a4 .sheet-head .stitle { font-weight: 700; font-size: 12pt; }
+  .a4 .sheet-head .ssub { font-size: 9pt; color: #555; }
+  .a4 .cols2 { column-count: 2; column-gap: 8mm; column-rule: 1px solid #ccc; flex: 1; }
+  .a4 .qblock { break-inside: avoid; margin-bottom: 6mm; }
+  .a4 .passage-block {
+    break-inside: avoid; border: 1px solid #333; border-radius: 3px;
+    padding: 4mm; margin-bottom: 5mm; font-size: 9.5pt; line-height: 1.6;
+  }
+  .a4 .passage-block .plabel { font-weight: 700; font-size: 8.5pt; color: #666; display: block; margin-bottom: 3px; }
+  .a4 .sect-badge {
+    display: inline-block; background: #111; color: #fff; font-size: 8pt;
+    padding: 1px 7px; border-radius: 3px; margin-bottom: 4mm;
+  }
+  .a4 .qb-stem { font-weight: 700; margin-bottom: 3mm; }
+  .a4 .qb-stem .points { color: #c0392b; font-weight: 700; }
+  .a4 .sheet-bogi { break-inside: avoid; border: 1px solid #333; padding: 3mm 4mm; margin: 3mm 0; font-size: 9pt; line-height: 1.6; }
+  .a4 .sheet-bogi .blabel { font-weight: 700; text-align: center; display: block; margin-bottom: 2mm; }
+  .a4 ol.sheet-choices { list-style: none; padding: 0; margin: 0; counter-reset: sc; }
+  .a4 ol.sheet-choices li { counter-increment: sc; position: relative; padding: 1.5mm 0 1.5mm 7mm; font-size: 9.5pt; line-height: 1.5; }
+  .a4 ol.sheet-choices li::before { content: counter(sc); position: absolute; left: 1mm; }
+  .a4 table.ans-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .a4 table.ans-table th, .a4 table.ans-table td { border: 1px solid #333; padding: 2mm 3mm; text-align: center; }
+  .a4 table.ans-table th { background: #f0f0f0; }
+  .a4 .ex-block { break-inside: avoid; margin-bottom: 4mm; }
+  .a4 .ex-line { font-size: 9pt; line-height: 1.6; margin-bottom: 1.5mm; }
+  .a4 .ex-line b { color: #4a1fa0; }
+  .a4 .ex-trap { font-size: 9pt; line-height: 1.6; background: #fbf3e0; padding: 2mm 3mm; border-radius: 2px; margin: 1.5mm 0; }
+  .a4 .ex-trap b { color: #a15c00; }
+  .a4 .ox-line-sheet { font-size: 9.5pt; line-height: 1.7; margin-bottom: 1.5mm; break-inside: avoid; }
+  .a4 .sheet-foot {
+    border-top: 1px solid #999; margin-top: auto; padding-top: 4px;
+    font-size: 7.5pt; color: #888; text-align: center;
+  }
+  .a4 .pageno { text-align: center; font-size: 8pt; color: #888; margin-top: 4px; }
+  .a4 .cover-block { text-align: center; padding: 18mm 0 10mm; border-bottom: 1px solid #333; margin-bottom: 8mm; }
+  .a4 .cover-block .ckicker { font-size: 9pt; letter-spacing: .3em; color: #555; margin-bottom: 4mm; }
+  .a4 .cover-block .ctitle { font-size: 22pt; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 3mm; }
+  .a4 .cover-block .csub { font-size: 10pt; color: #333; }
+  .a4 table.toc-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .a4 table.toc-table th, .a4 table.toc-table td { border: 1px solid #666; padding: 1.8mm 2.5mm; text-align: left; }
+  .a4 table.toc-table th { background: #f0f0f0; text-align: center; }
+  .a4 table.toc-table td.num { text-align: center; }
+  .a4 table.toc-table tr.total td { font-weight: 700; background: #f7f7f7; }
+
+  /* ===== 반응형 ===== */
+  @media (max-width: 1080px) {
+    .explore, .bk-grid { grid-template-columns: 1fr; }
+    .rail { position: static; }
+    .filter-cols { grid-template-columns: repeat(2, 1fr); }
+    .fcol:nth-child(2) { border-right: none; }
+    .fcol { border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    aside.side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; }
+    .proj-card, .side-foot { display: none; }
+    nav.side-nav { flex-direction: row; flex-wrap: wrap; }
+    .snav { width: auto; padding: 6px 10px; }
+    .main { padding: 16px 14px 48px; }
+    .compose, .pcard.open .pdetail { grid-template-columns: 1fr; }
+    .judge-grid { grid-template-columns: 1fr; }
+    .filter-cols { grid-template-columns: 1fr; }
+    .fcol { border-right: none; }
+  }
+
+  @media print {
+    aside.side, .crumb, .head-row, .wizard, .navbtns,
+    #s1, #s2, #s3, #s4, #s5,
+    .layout-toolbar, .card > h2, .card > .sub, #picked6, #outputArea, .hint, .disclaimer { display: none !important; }
+    body { background: #fff; }
+    .app { display: block; }
+    .main { max-width: none; margin: 0; padding: 0; }
+    .screen { display: none !important; }
+    #s6.active { display: block !important; }
+    #s6 .card { border: none; padding: 0; margin: 0; box-shadow: none; }
+    .paper-scroll { background: #fff; padding: 0; }
+    .a4 { box-shadow: none; width: auto; min-height: auto; margin: 0; padding: 0; }
+    .a4 .sheet-foot, .a4 .pageno { display: none; }
+    @page { size: A4; margin: 14mm 13mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<aside class="side">
+  <div class="side-brand">
+    <span class="mark">이감</span>
+    <div>
+      <div class="bname">콘텐츠 스튜디오</div>
+      <div class="bsub">YIGAM CONTENT OPS</div>
+    </div>
+  </div>
+
+  <div class="proj-card">
+    <div class="plabel">현재 프로젝트</div>
+    <div class="pname">이감북스 기출 교재 고1·2</div>
+    <div class="pmeta">2027 개정판 · 편집 1팀 · 체험용 목업</div>
+  </div>
+
+  <nav class="side-nav" id="sideNav"></nav>
+
+  <div class="side-foot">
+    <div class="ready">
+      <div class="rrow"><span>프로젝트 준비도</span><b id="readyPct">0%</b></div>
+      <div class="rbar"><span id="readyBar" style="width:0%"></span></div>
+      <div class="rcap">담은 지문·초안·검수 진행 기준 개산 (시연용)</div>
+    </div>
+    <div class="side-user">
+      <span class="avatar">김</span>
+      <div>
+        <div class="uname">김반장</div>
+        <div class="urole">콘텐츠 제작실</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+
+  <div class="crumb" id="crumb"></div>
+  <div class="head-row">
+    <div class="titles">
+      <h1 id="pageTitle"></h1>
+      <div class="sub" id="pageSub"></div>
+    </div>
+    <div class="head-actions">
+      <button class="hbtn" onclick="alert('작업 내역은 목업에서 제공하지 않습니다.')">작업 내역</button>
+      <button class="hbtn dark" onclick="go('s2')">구성 바구니<span class="bnum" id="hdrBasketN">0</span></button>
+    </div>
+  </div>
+
+  <div class="wizard" id="wizard"></div>
+
+  <!-- 화면 1: 자료 탐색 -->
+  <section class="screen active" id="s1">
+    <div class="explore">
+      <div class="ex-main">
+        <div class="searchbox">
+          <div class="search-main">
+            <span class="slabel">통합 검색</span>
+            <input type="text" id="search" placeholder="지문 제목으로 검색하세요 (필터와 함께 적용)">
+            <button class="filter-toggle" id="filterToggle" onclick="toggleFilterPanel()">상세 필터<span class="fnum" id="filterCount">0</span></button>
+          </div>
+          <div class="quick-row" id="quickRow"></div>
+        </div>
+
+        <div class="filter-panel" id="filterPanel">
+          <div class="filter-cols" id="filterCols"></div>
+          <div class="src-row" id="srcRow"></div>
+        </div>
+
+        <div class="result-head">
+          <span class="rtitle">검색 결과</span>
+          <span class="rcount">활용 가능한 지문 <b id="resultCount">0</b></span>
+          <span class="spacer"></span>
+          <select id="sortSel" title="정렬">
+            <option value="recent">최신 시행순</option>
+            <option value="old">오래된 시행순</option>
+            <option value="items">문항수 많은순</option>
+            <option value="title">제목 가나다순</option>
+          </select>
+        </div>
+        <div class="tagging-note">중·소분류(제재)와 <b>지문 구조 · 문항 특성 · 선지 특성</b> 라벨은 지문제목·메타데이터 기반 <b>시연용 자동 태깅</b>이며 정본 라벨이 아닙니다(전수 정본 라벨링은 후속 단계). 카드를 클릭하면 구조·프로필 상세가 열립니다.</div>
+        <div id="cardArea"></div>
+      </div>
+
+      <aside class="rail">
+        <div class="rail-card">
+          <div class="rc-head">
+            <div>
+              <div class="rc-label">구성 바구니</div>
+              <div class="rc-title">1단원 초안</div>
+            </div>
+            <span class="rc-count" id="railCount">0</span>
+          </div>
+          <div class="rail-stats" id="railStats"></div>
+          <div class="rail-list" id="railList"></div>
+        </div>
+        <div class="rail-card balance" id="railBalance"></div>
+        <div>
+          <button class="cta" id="railCta" onclick="startCompose()">교재 구조 만들기<span class="csub">담은 지문으로 2단계 구성을 시작합니다</span></button>
+          <button class="cta ghost-center" onclick="alert('임시 저장은 목업에서 제공하지 않습니다.')">임시 저장</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 화면 2: 구성 바구니 -->
+  <section class="screen" id="s2">
+    <div class="bk-grid">
+      <div>
+        <div id="bkList"></div>
+        <div class="navbtns">
+          <button class="btn ghost" onclick="go('s1')">이전: 자료 탐색</button>
+          <button class="btn" onclick="startDraftFromBasket()">다음: 변형 초안 생성</button>
+        </div>
+      </div>
+      <aside class="rail">
+        <div class="rail-card balance" id="bkBalance"></div>
+        <div class="rail-card">
+          <div class="rc-head"><div><div class="rc-label">예상 산출</div><div class="rc-title" id="bkYield">—</div></div></div>
+          <div class="hint" style="margin-top:4px;">지문당 파생 세트(해설 4층 · 변형 20 · OX 30 · 단답 10)와 지문당 약 6면 기준 개산입니다.</div>
+        </div>
+        <button class="cta" onclick="startDraftFromBasket()">변형 초안 생성 시작<span class="csub">대표 지문부터 성분별 초안을 만듭니다</span></button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 화면 3: 변형 초안 생성 -->
+  <section class="screen" id="s3">
+    <div class="card">
+      <h2>변형문항 초안 생성</h2>
+      <div class="sub">담은 지문의 원본 기출 문항을 먼저 확인하고, 지문 한 편에서 파생 가능한 산출(지문 해설·진위·단답·변형)을 조망한 뒤 초안을 생성합니다. 자동 생성물은 완성본이 아니라 사람 검토가 필요한 초안입니다.</div>
+      <div id="picked3"></div>
+      <div id="origArea"></div>
+      <div id="deriveArea"></div>
+      <button class="btn" id="genBtn">초안 생성</button>
+      <div id="compArea"></div>
+    </div>
+    <div class="navbtns">
+      <button class="btn ghost" onclick="go('s2')">이전: 구성 바구니</button>
+      <button class="btn" onclick="go('s4')">다음: 변형문항·해설 통합 집필</button>
+    </div>
+  </section>
+
+  <!-- 화면 4: 통합 집필 -->
+  <section class="screen" id="s4">
+    <div class="card">
+      <h2>변형문항·해설 통합 집필</h2>
+      <div class="sub">기존 제작에서는 변형문항을 다 쓴 뒤 해설을 백지에서 따로 썼습니다. 이 화면은 변형문항과 그 해설 초안을 한 작업대에 나란히 놓아, 문항을 고르면 사고 경로 해설이 곧바로 함께 뜹니다.</div>
+      <div id="picked4"></div>
+      <div class="compose" id="composeArea"></div>
+    </div>
+    <div class="navbtns">
+      <button class="btn ghost" onclick="go('s3')">이전: 초안 생성</button>
+      <button class="btn" onclick="go('s5')">다음: 검수 판정</button>
+    </div>
+  </section>
+
+  <!-- 화면 5: 검수 판정 -->
+  <section class="screen" id="s5">
+    <div class="card">
+      <h2>검수 판정</h2>
+      <div class="sub">사람이 정답 유일성·사고 경로 타당성·매력적 오답을 최종 판정합니다. 판정은 문항별 개별로 하고, 결과는 이력으로 남아 다음 제작에 재사용됩니다.</div>
+      <div id="picked5"></div>
+      <div id="reviewArea"></div>
+    </div>
+    <div class="navbtns">
+      <button class="btn ghost" onclick="go('s4')">이전: 통합 집필</button>
+      <button class="btn" onclick="go('s6')">다음: 교재 조판·출력</button>
+    </div>
+  </section>
+
+  <!-- 화면 6: 교재 조판·출력 -->
+  <section class="screen" id="s6">
+    <div class="card">
+      <h2>교재 조판·출력</h2>
+      <div class="sub">바구니에 담은 지문과 판정 완료 문항을 표지·목차부터 문제지·정답지·해설지까지 한 권의 교재로 조판한 미리보기입니다. 화면 미리보기와 실제 인쇄가 일치합니다.</div>
+      <div id="picked6"></div>
+      <div id="outputArea"></div>
+      <div class="layout-toolbar">
+        <button class="btn" onclick="window.print()">인쇄 미리보기</button>
+        <button class="btn ghost" onclick="alert('목업 버튼입니다. 실제 PDF 내보내기는 연결되지 않았습니다.')">PDF로 내보내기</button>
+        <button class="btn ghost" onclick="alert('목업 버튼입니다. 실제 HWPX 내보내기는 연결되지 않았습니다.')">HWPX로 내보내기</button>
+      </div>
+      <div class="disclaimer">이 미리보기는 배치 확인용이며 실제 인쇄와 폰트·줄바꿈에서 미세 오차가 날 수 있습니다. 최종 조판은 PDF·HWPX로 내보낸 뒤 검수하세요.</div>
+      <div class="paper-scroll">
+        <div class="a4" id="a4sheet"></div>
+      </div>
+    </div>
+    <div class="navbtns">
+      <button class="btn ghost" onclick="go('s5')">이전: 검수 판정</button>
+      <button class="btn ghost" onclick="go('s1')">처음으로: 자료 탐색</button>
+    </div>
+  </section>
+
+</div>
+</div>
+
+<script src="catalog_tagged.js"></script>
+<script src="mockup.js"></script>
+<script>
+// ===== 상태 =====
+var basket = [];     // 교재 바구니: CATALOG 전역 인덱스 배열
+var picked = null;   // 파이프라인 시연 대표 지문 (바구니 첫 지문)
+var expandedGi = -1; // 펼쳐진 결과 카드
+var filterOpen = true;
+var REVIEW_INIT = JSON.parse(JSON.stringify(MOCKUP.review.queue));
+var SIGNALS_INIT = JSON.parse(JSON.stringify(MOCKUP.review.rejectSignals));
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+  });
+}
+
+// ===== 시연용 파생 태깅 =====
+// 지문 구조: 실데이터 필드에서 유도. 문항·선지 특성과 구조 흐름: 지문제목 해시로 안정 배정한 시연용 추정.
+function hashStr(s) {
+  var h = 0;
+  for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  return Math.abs(h);
+}
+var TRAITS = ['내용 일치','추론','보기 적용','어휘','비판·평가','고배점(3점)'];
+var CHOICE_TRAITS = ['개념 바꿔치기','범위 확대','인과 역전','주체 혼동','조건 누락','극단화'];
+var FLOWS = [
+  ['개념 제시','견해 대비','평가'],
+  ['현상 제시','원리 분석','적용'],
+  ['문제 제기','반박','대안 제시'],
+  ['정의','분류','사례'],
+  ['통시적 전개','쟁점','전망']
+];
+function augmentCatalog() {
+  CATALOG.forEach(function(r){
+    if (r['영역'] === '주제통합' || r['중분류'] === '복합제재') r['지문구조'] = '(가)·(나) 주제통합';
+    else r['지문구조'] = '단일 지문';
+    var h = hashStr(r['지문제목']);
+    var t = ['내용 일치'];
+    if (h % 3 !== 1) t.push('추론');
+    if (h % 10 < 7) t.push('보기 적용');
+    if ((h >> 3) % 5 < 2) t.push('어휘');
+    if ((h >> 5) % 10 < 3) t.push('비판·평가');
+    if ((h >> 7) % 10 < 6) t.push('고배점(3점)');
+    r['문항특성'] = t;
+    var ct = [CHOICE_TRAITS[h % 6]];
+    var second = CHOICE_TRAITS[(h >> 4) % 6];
+    if (second !== ct[0]) ct.push(second);
+    if ((h >> 9) % 3 === 0) {
+      var third = CHOICE_TRAITS[(h >> 6) % 6];
+      if (ct.indexOf(third) === -1) ct.push(third);
+    }
+    r['선지특성'] = ct;
+    r['구조흐름'] = FLOWS[h % 5];
+  });
+}
+
+// ===== 팩싯 정의 =====
+var FACETS = [
+  { key: '영역', label: '영역', order: ['인문·예술','과학·기술','사회','주제통합','독서론'] },
+  { key: '중분류', label: '제재별', order: null },
+  { key: '소분류', label: '소분류', order: null, cleanOnly: true },
+  { key: '지문구조', label: '지문 구조별', order: ['단일 지문','(가)·(나) 주제통합'] },
+  { key: '문항특성', label: '문항 특성별', order: TRAITS, multi: true },
+  { key: '선지특성', label: '선지 특성별', order: CHOICE_TRAITS, multi: true },
+  { key: '학년', label: '학년', order: ['고1','고2','고3'] },
+  { key: '출제기관', label: '출제기관', order: ['평가원','교육청'] },
+  { key: '응시년도', label: '응시년도', order: null, numeric: true },
+  { key: '시행월', label: '시행월', order: ['0','3','4','6','7','9','10','11'] },
+  { key: '근거등급', label: '근거등급', order: ['기관정의','OCR추정'] },
+  { key: '문항수', label: '문항수', order: null, numeric: true }
+];
+var MONTH_LABEL = { '0':'0월(예시)','3':'3월','4':'4월','6':'6월','7':'7월','9':'9월','10':'10월','11':'11월' };
+var CAT_CLASS = { '인문·예술':'c-inmun','사회':'c-sahoe','과학·기술':'c-gwahak','주제통합':'c-tonghap','독서론':'c-doksseo' };
+
+var active = {};
+FACETS.forEach(function(f){ active[f.key] = new Set(); });
+var searchText = '';
+var sortMode = 'recent';
+
+function facetByKey(k) {
+  for (var i = 0; i < FACETS.length; i++) if (FACETS[i].key === k) return FACETS[i];
+  return null;
+}
+function optValues(f) {
+  if (f.order) return f.order;
+  var s = {};
+  CATALOG.forEach(function(r){
+    var v = r[f.key];
+    if (v === undefined || v === null || v === '') return;
+    if (f.cleanOnly && v.indexOf('>') !== -1) return;
+    s[v] = (s[v] || 0) + 1;
+  });
+  return Object.keys(s).sort(function(a,b){
+    if (f.numeric) return (+a)-(+b);
+    return s[b] - s[a];
+  });
+}
+function optLabel(key, v) { return key === '시행월' ? (MONTH_LABEL[v] || v) : v; }
+
+function matchExcept(r, exceptKey) {
+  for (var i = 0; i < FACETS.length; i++) {
+    var f = FACETS[i], k = f.key;
+    if (k === exceptKey) continue;
+    if (!active[k].size) continue;
+    if (f.multi) {
+      var all = true;
+      active[k].forEach(function(v){ if (r[k].indexOf(v) === -1) all = false; });
+      if (!all) return false;
+    } else {
+      if (!active[k].has(r[k])) return false;
+    }
+  }
+  if (searchText && r['지문제목'].toLowerCase().indexOf(searchText) === -1) return false;
+  return true;
+}
+function matchAll(r) { return matchExcept(r, null); }
+
+function countFor(f, v) {
+  var n = 0;
+  for (var i = 0; i < CATALOG.length; i++) {
+    var r = CATALOG[i];
+    var hit = f.multi ? (r[f.key].indexOf(v) !== -1) : (r[f.key] === v);
+    if (hit && matchExcept(r, f.key)) n++;
+  }
+  return n;
+}
+function toggleFacet(key, v) {
+  if (active[key].has(v)) active[key].delete(v); else active[key].add(v);
+  renderAll();
+}
+function activeFilterCount() {
+  var n = 0;
+  FACETS.forEach(function(f){ n += active[f.key].size; });
+  return n;
+}
+
+// ===== 빠른 필터 =====
+var QUICK = [
+  { key: '학년', v: '고1' }, { key: '학년', v: '고2' }, { key: '학년', v: '고3' },
+  { sep: true },
+  { key: '영역', v: '인문·예술', label: '인문' }, { key: '영역', v: '사회' },
+  { key: '영역', v: '과학·기술', label: '과학' }, { key: '영역', v: '주제통합', label: '통합' },
+  { key: '영역', v: '독서론' },
+  { sep: true },
+  { key: '문항특성', v: '보기 적용', label: '보기 적용 문제', hl: true },
+  { key: '문항특성', v: '고배점(3점)', label: '고배점 세트', hl: true }
+];
+function renderQuick() {
+  var host = document.getElementById('quickRow');
+  var h = '<span class="qlabel">빠른 필터</span>';
+  QUICK.forEach(function(q, i){
+    if (q.sep) { h += '<span class="qsep"></span>'; return; }
+    var on = active[q.key].has(q.v);
+    h += '<button class="qchip' + (q.hl ? ' hl' : '') + (on ? ' on' : '') +
+      '" onclick="toggleFacet(\'' + q.key + '\',\'' + q.v + '\')">' + esc(q.label || q.v) + '</button>';
+  });
+  host.innerHTML = h;
+}
+
+// ===== 4열 상세 필터 =====
+function toggleFilterPanel() {
+  filterOpen = !filterOpen;
+  document.getElementById('filterPanel').classList.toggle('hidden', !filterOpen);
+}
+function colOptsHtml(f, opts2) {
+  var h = '';
+  optValues(f).forEach(function(v){
+    var cnt = countFor(f, v);
+    var checked = active[f.key].has(v);
+    var disabled = cnt === 0 && !checked;
+    h += '<label class="opt' + (disabled ? ' disabled' : '') + '">' +
+      '<input type="checkbox"' + (checked ? ' checked' : '') + (disabled ? ' disabled' : '') +
+      ' onchange="toggleFacet(\'' + f.key + '\',\'' + esc(v).replace(/'/g, "\\'") + '\')">' +
+      '<span>' + esc(optLabel(f.key, v)) + '</span><span class="cnt">' + cnt + '</span></label>';
+    // 제재별: 체크한 중분류 아래 소분류 드릴다운
+    if (opts2 && checked) {
+      var sf = facetByKey('소분류');
+      optValues(sf).forEach(function(sv){
+        var owner = false;
+        for (var i = 0; i < CATALOG.length; i++) {
+          if (CATALOG[i]['중분류'] === v && CATALOG[i]['소분류'] === sv) { owner = true; break; }
+        }
+        if (!owner) return;
+        var scnt = countFor(sf, sv);
+        var schecked = active['소분류'].has(sv);
+        if (scnt === 0 && !schecked) return;
+        h += '<label class="opt subopt">' +
+          '<input type="checkbox"' + (schecked ? ' checked' : '') +
+          ' onchange="toggleFacet(\'소분류\',\'' + esc(sv).replace(/'/g, "\\'") + '\')">' +
+          '<span>' + esc(sv) + '</span><span class="cnt">' + scnt + '</span></label>';
+      });
+    }
+  });
+  return h;
+}
+function renderFilterCols() {
+  var host = document.getElementById('filterCols');
+  var cols = [
+    { f: facetByKey('중분류'), head: '제재별', cap: '무엇을 다루는가 · 체크 시 소분류가 열립니다', drill: true },
+    { f: facetByKey('지문구조'), head: '지문 구조별', cap: '어떻게 전개되는가', gen: true },
+    { f: facetByKey('문항특성'), head: '문항 특성별', cap: '어떤 발문이 붙는가 · 모두 포함 기준', gen: true },
+    { f: facetByKey('선지특성'), head: '선지 특성별', cap: '어떻게 틀리게 만드는가 · 모두 포함 기준', gen: true }
+  ];
+  var h = '';
+  cols.forEach(function(c){
+    h += '<div class="fcol"><div class="fhead">' + esc(c.head) +
+      (c.gen ? ' <span class="badge gen">시연용</span>' : '') + '</div>' +
+      '<div class="fcap">' + esc(c.cap) + '</div>' +
+      '<div class="opts">' + colOptsHtml(c.f, c.drill) + '</div></div>';
+  });
+  host.innerHTML = h;
+}
+function srcSelHtml(key, placeholder) {
+  var f = facetByKey(key);
+  var cur = active[key].size ? active[key].values().next().value : '';
+  var h = '<select onchange="srcSel(\'' + key + '\', this.value)"><option value="">' + esc(placeholder) + '</option>';
+  optValues(f).forEach(function(v){
+    h += '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(optLabel(key, v)) + '</option>';
+  });
+  return h + '</select>';
+}
+function srcSel(key, v) {
+  active[key].clear();
+  if (v) active[key].add(v);
+  renderAll();
+}
+function renderSrcRow() {
+  document.getElementById('srcRow').innerHTML =
+    '<span class="qlabel">출처·규모</span>' +
+    srcSelHtml('출제기관', '출제기관 전체') +
+    srcSelHtml('응시년도', '응시년도 전체') +
+    srcSelHtml('시행월', '시행월 전체') +
+    srcSelHtml('근거등급', '근거등급 전체') +
+    srcSelHtml('문항수', '문항수 전체') +
+    '<button class="reset-link" onclick="resetAll()">전체 초기화</button>';
+}
+
+function badgesFor(r) {
+  var html = '';
+  if (r['지문제목'].indexOf('[생성]') !== -1) html += ' <span class="badge gen">생성</span>';
+  if (r['근거등급'] === 'OCR추정') html += ' <span class="badge est">추정</span>';
+  return html;
+}
+function cleanTitle(t) { return t.replace('[생성]', '').trim(); }
+
+// ===== 결과 카드 =====
+function sortRows(rows) {
+  var m = sortMode;
+  return rows.sort(function(a, b){
+    if (m === 'recent') return (+b['응시년도'] - +a['응시년도']) || (+b['시행월'] - +a['시행월']);
+    if (m === 'old') return (+a['응시년도'] - +b['응시년도']) || (+a['시행월'] - +b['시행월']);
+    if (m === 'items') return (+b['문항수'] - +a['문항수']);
+    return cleanTitle(a['지문제목']).localeCompare(cleanTitle(b['지문제목']), 'ko');
+  });
+}
+function toggleExpand(gi) {
+  expandedGi = (expandedGi === gi) ? -1 : gi;
+  renderCards();
+}
+function midSub(r) {
+  var mid = r['중분류'] || '';
+  var sub = r['소분류'] || '';
+  if (mid === '' || mid === '미분류') return '';
+  if (mid === '복합제재') return '복합제재' + (sub ? ' · ' + sub : '');
+  return mid + (sub && sub.indexOf('>') === -1 ? ' · ' + sub : '');
+}
+function renderCards() {
+  var rows = sortRows(CATALOG.filter(matchAll));
+  document.getElementById('resultCount').textContent = rows.length;
+  var area = document.getElementById('cardArea');
+  if (rows.length === 0) {
+    area.innerHTML = '<div class="empty">조건에 맞는 지문이 없습니다.<br>필터를 하나 풀어보세요.</div>';
+    return;
+  }
+  var view = rows.slice(0, 100);
+  var h = '<div class="pcards">';
+  view.forEach(function(r){
+    var gi = CATALOG.indexOf(r);
+    var inb = basket.indexOf(gi) !== -1;
+    var open = expandedGi === gi;
+    var tags = '';
+    var ms = midSub(r);
+    if (ms) tags += '<span class="ptag">' + esc(ms) + '</span>';
+    if (r['지문구조'] !== '단일 지문') tags += '<span class="ptag hl">' + esc(r['지문구조']) + '</span>';
+    r['문항특성'].forEach(function(t){
+      if (t === '보기 적용' || t === '고배점(3점)') tags += '<span class="ptag hl">' + esc(t) + '</span>';
+      else tags += '<span class="ptag">' + esc(t) + '</span>';
+    });
+    var srcLine = r['학년'] + ' · ' + r['출제기관'] + ' · ' + r['응시년도'] +
+      (r['시행월'] !== '0' ? '.' + r['시행월'] : '');
+    h += '<div class="pcard' + (inb ? ' inbasket' : '') + (open ? ' open' : '') + '" onclick="toggleExpand(' + gi + ')">' +
+      '<div class="prow">' +
+      '<span class="cat-badge ' + (CAT_CLASS[r['영역']] || 'c-doksseo') + '">' + esc(r['영역'].split('·')[0]) + '</span>' +
+      '<div class="pmain"><div class="ptitle-line"><span class="ptitle">' + esc(cleanTitle(r['지문제목'])) + '</span>' +
+      badgesFor(r) + '<span class="psrc">' + esc(srcLine) + '</span></div>' +
+      '<div class="ptags">' + tags + '</div></div>' +
+      '<div class="pstat"><div class="pv">' + esc(r['문항수']) + '문항</div><div class="pk">' + esc(r['근거등급']) + '</div></div>' +
+      '<button class="pick-btn" onclick="event.stopPropagation();toggleBasket(' + gi + ')">' + (inb ? '바구니에서 빼기' : '담기') + '</button>' +
+      '</div>';
+    if (open) {
+      var flow = '';
+      r['구조흐름'].forEach(function(step, i){
+        if (i > 0) flow += '<span class="farrow">→</span>';
+        flow += '<span class="fchip">' + esc(step) + '</span>';
+      });
+      var prof = '';
+      r['문항특성'].forEach(function(t){ prof += '<span class="ptag hl">' + esc(t) + '</span>'; });
+      r['선지특성'].forEach(function(t){ prof += '<span class="ptag warn">' + esc(t) + '</span>'; });
+      h += '<div class="pdetail">' +
+        '<div><div class="dhead">지문 구조 <span class="badge gen">시연용 추정</span></div>' +
+        '<div class="flow">' + flow + '</div>' +
+        '<div class="dmeta">' + esc(r['지문구조']) + ' · 출처 ' + esc(r['출처파일']) + ' · 문항 범위 ' + esc(r['문항범위'] || '-') + '</div></div>' +
+        '<div><div class="dhead">문항·선지 프로필 <span class="badge gen">시연용 추정</span></div>' +
+        '<div class="profile-tags">' + prof + '</div>' +
+        '<div class="dmeta">발문 특성(보라)과 오답 설계 방식(주황)을 함께 표시합니다. 원문항 연동 후 실측 라벨로 대체됩니다.</div></div>' +
+        '</div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+  if (rows.length > view.length) h += '<div class="hint">상위 ' + view.length + '개만 표시했습니다. 필터로 더 좁혀 보세요.</div>';
+  area.innerHTML = h;
+}
+
+// ===== 바구니 =====
+function basketItemCount() {
+  var n = 0;
+  basket.forEach(function(gi){ n += (+CATALOG[gi]['문항수'] || 0); });
+  return n;
+}
+function toggleBasket(gi) {
+  var i = basket.indexOf(gi);
+  if (i === -1) basket.push(gi); else basket.splice(i, 1);
+  renderCards();
+  renderRail();
+  renderSideNav();
+  renderReady();
+  document.getElementById('hdrBasketN').textContent = basket.length;
+}
+function clearBasket() {
+  basket = [];
+  renderAll();
+}
+function balanceHtml(hostLabel) {
+  if (!basket.length) return '<div class="bal-head"><span>구성 균형</span></div><div class="rail-empty">지문을 담으면 영역 균형이 표시됩니다.</div>';
+  var dist = {};
+  basket.forEach(function(gi){
+    var a = CATALOG[gi]['영역'];
+    dist[a] = (dist[a] || 0) + 1;
+  });
+  var h = '<div class="bal-head"><span>구성 균형</span><span>' + (hostLabel || '영역 기준') + '</span></div>';
+  var maxPct = 0, maxArea = '';
+  Object.keys(dist).forEach(function(a){
+    var pct = Math.round(dist[a] / basket.length * 100);
+    if (pct > maxPct) { maxPct = pct; maxArea = a; }
+    h += '<div class="bal-row"><span class="bl">' + esc(a) + '</span>' +
+      '<span class="bb"><span style="width:' + pct + '%"></span></span>' +
+      '<span class="bv">' + pct + '%</span></div>';
+  });
+  if (maxPct >= 70 && basket.length >= 3) {
+    h += '<div class="bal-note">' + esc(maxArea) + ' 편중이 ' + maxPct + '%입니다. 다른 영역 지문을 1~2편 보강하면 한 권의 균형이 좋아집니다.</div>';
+  } else {
+    h += '<div class="bal-note ok">영역 균형이 무난합니다. 이대로 교재 구조를 만들 수 있습니다.</div>';
+  }
+  return h;
+}
+function renderRail() {
+  document.getElementById('railCount').textContent = basket.length;
+  document.getElementById('hdrBasketN').textContent = basket.length;
+  var stats = document.getElementById('railStats');
+  stats.innerHTML =
+    '<div class="rst"><div class="v">' + basket.length + '</div><div class="k">지문</div></div>' +
+    '<div class="rst"><div class="v">' + basketItemCount() + '</div><div class="k">원문항</div></div>' +
+    '<div class="rst"><div class="v">' + (basket.length * 6) + '</div><div class="k">예상 면</div></div>';
+  var list = document.getElementById('railList');
+  if (!basket.length) {
+    list.innerHTML = '<div class="rail-empty">아직 담은 지문이 없습니다.<br>카드의 [담기] 버튼으로 교재에 넣을 지문을 모으세요.</div>';
+  } else {
+    var h = '';
+    basket.forEach(function(gi, i){
+      var r = CATALOG[gi];
+      h += '<div class="rail-item"><span class="ri-no">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' +
+        '<div class="ri-main"><div class="ri-title">' + esc(cleanTitle(r['지문제목'])) + '</div>' +
+        '<div class="ri-meta">' + esc(r['영역']) + ' · ' + esc(r['학년']) + ' · ' + esc(r['응시년도']) + '</div></div>' +
+        '<button class="ri-x" title="빼기" onclick="toggleBasket(' + gi + ')">✕</button></div>';
+    });
+    list.innerHTML = h;
+  }
+  document.getElementById('railBalance').innerHTML = balanceHtml('자동 산정');
+  document.getElementById('railCta').disabled = basket.length === 0;
+}
+
+// 화면 2: 구성 바구니 상세
+function renderBasketScreen() {
+  var host = document.getElementById('bkList');
+  if (!basket.length) {
+    host.innerHTML = '<div class="empty">구성 바구니가 비어 있습니다.<br>1단계 자료 탐색에서 지문을 담아 주세요.</div>';
+  } else {
+    var h = '';
+    basket.forEach(function(gi, i){
+      var r = CATALOG[gi];
+      var tags = '';
+      var ms = midSub(r);
+      if (ms) tags += '<span class="ptag">' + esc(ms) + '</span>';
+      r['문항특성'].slice(0, 4).forEach(function(t){ tags += '<span class="ptag">' + esc(t) + '</span>'; });
+      r['선지특성'].forEach(function(t){ tags += '<span class="ptag warn">' + esc(t) + '</span>'; });
+      h += '<div class="bk-item"><span class="bi-no">' + (i + 1) + '</span>' +
+        '<span class="cat-badge ' + (CAT_CLASS[r['영역']] || 'c-doksseo') + '">' + esc(r['영역'].split('·')[0]) + '</span>' +
+        '<div class="bi-main"><div class="bi-title">' + esc(cleanTitle(r['지문제목'])) + badgesFor(r) + '</div>' +
+        '<div class="bi-meta">' + esc(r['학년']) + ' · ' + esc(r['출제기관']) + ' · ' + esc(r['응시년도']) + ' · ' + esc(r['지문구조']) + '</div>' +
+        '<div class="bi-tags">' + tags + '</div></div>' +
+        '<div class="bi-stat"><div class="pv">' + esc(r['문항수']) + '문항</div><div class="pk">파생 세트 60항</div></div>' +
+        '<button class="pick-btn" onclick="toggleBasket(' + gi + ');renderBasketScreen();renderBkRail();">빼기</button>' +
+        '</div>';
+    });
+    host.innerHTML = h;
+  }
+  renderBkRail();
+}
+function renderBkRail() {
+  document.getElementById('bkBalance').innerHTML = balanceHtml('영역 기준');
+  document.getElementById('bkYield').textContent =
+    basket.length + '편 → 약 ' + (basket.length * 6) + '면';
+}
+
+function startCompose() {
+  if (!basket.length) { alert('먼저 지문을 바구니에 담아 주세요.'); return; }
+  go('s2');
+}
+function startDraftFromBasket() {
+  if (!basket.length) { alert('구성 바구니가 비어 있습니다. 1단계에서 지문을 담아 주세요.'); return; }
+  picked = CATALOG[basket[0]];
+  refreshPickedBanners();
+  resetPipelineState();
+  go('s3');
+}
+
+function renderAll() {
+  renderQuick();
+  renderFilterCols();
+  renderSrcRow();
+  renderCards();
+  renderRail();
+  renderSideNav();
+  renderReady();
+  document.getElementById('filterCount').textContent = activeFilterCount();
+}
+function resetAll() {
+  FACETS.forEach(function(f){ active[f.key].clear(); });
+  searchText = '';
+  document.getElementById('search').value = '';
+  renderAll();
+}
+
+// ===== 지문 모델: 선택(담은) 지문을 화면 3~6 전체에 바인딩 =====
+// 완성 예시(칸트의 인격 동일성)는 실제 문항 세트를, 그 외 지문은 카탈로그 메타데이터
+// (제재·구조 흐름·문항/선지 특성 추정)를 바인딩한 자동 템플릿 초안을 보여준다.
+var modelCache = {};
+var modelInits = {};
+var STEM_TPL = {
+  '내용 일치': '윗글의 내용과 일치하지 않는 것은?',
+  '추론': '윗글에서 추론한 내용으로 가장 적절한 것은?',
+  '보기 적용': '윗글을 바탕으로 <보기>를 이해한 내용으로 가장 적절한 것은?',
+  '어휘': '㉠과 문맥적 의미가 가장 가까운 것은?',
+  '비판·평가': '윗글의 관점을 <보기>의 입장에서 평가한 내용으로 가장 적절한 것은?'
+};
+function passageSource(r) {
+  var mon = r['시행월'] !== '0' ? r['시행월'] + '월 ' : '';
+  return r['학년'] + ' ' + r['응시년도'] + '학년도 ' + mon + r['출제기관'];
+}
+function buildTemplateModel(r) {
+  var title = cleanTitle(r['지문제목']);
+  var flow = r['구조흐름'];
+  var traits = r['문항특성'].filter(function(t){ return t !== '고배점(3점)'; });
+  var has3pt = r['문항특성'].indexOf('고배점(3점)') !== -1;
+  var ct = r['선지특성'];
+  var startNo = parseInt(String(r['문항범위'] || '1').split('~')[0], 10) || 1;
+  var midsub = (r['중분류'] && r['중분류'] !== '미분류') ? r['중분류'] : r['영역'];
+  var summary = '「' + title + '」는 ' + r['영역'] + '(' + midsub + ') 제재의 ' + r['지문구조'] +
+    '으로, ' + flow.join(' → ') + ' 흐름의 전개가 추정됩니다. 원 세트에는 문항 ' + r['문항수'] +
+    '개(' + (r['문항범위'] || '범위 미상') + ')가 딸려 있습니다. 지문 원문·문항 텍스트는 DB 연동 후 표시됩니다.';
+  var useTraits = traits.slice(0, 3);
+  if (!useTraits.length) useTraits = ['내용 일치'];
+  var original_items = useTraits.map(function(t, i){
+    return {
+      no: startNo + i, points: (has3pt && i === 1) ? 3 : null,
+      stem: STEM_TPL[t] || STEM_TPL['내용 일치'],
+      choices: [], answer: 0,
+      note: '원문항 텍스트는 DB 연동 후 표시됩니다. 발문 유형(' + t + ')은 시연용 추정입니다.'
+    };
+  });
+  var variants = useTraits.map(function(t, i){
+    return {
+      no: i + 1, set: '변형 세트 ' + (i + 1), type: '변형(' + t + ')', status: '초안',
+      stem: STEM_TPL[t] || STEM_TPL['내용 일치'],
+      bogi: t === '보기 적용' ? '<보기> 자료는 지문 원문 연동 후 자동 구성됩니다. (' + midsub + ' 제재의 사례·비교 자료 형태)' : null,
+      choices: [
+        flow[0] + ' 대목의 내용과 일치하는 진술 초안 (정답 후보)',
+        flow[1 % flow.length] + ' 대목을 ' + ct[0] + ' 방식으로 비튼 진술 초안 (매력 오답 후보)',
+        flow[flow.length - 1] + ' 대목의 범위를 확대한 진술 초안',
+        '지문에 없는 정보를 덧붙인 진술 초안',
+        '두 대목의 인과를 뒤집은 진술 초안'
+      ],
+      answer: 1,
+      rationale: '자동 초안: 지문 원문 연동 후 선지가 실제 문장으로 생성됩니다. 오답 설계는 선지 특성 추정(' + ct.join(', ') + ')을 따릅니다.',
+      thinking_path: [
+        { tag: '지문 뜯기', text: '「' + title + '」의 ' + flow.join(' → ') + ' 전개를 축으로, 발문이 요구하는 대목을 먼저 짚습니다.' },
+        { tag: '빈틈없는 문장 해설', text: flow[0] + ' 대목의 핵심 문장과 각 선지를 1:1로 맞대어 정오를 가립니다.' },
+        { tag: '비틀어 읽는 문장 해설', text: ct[0] + ' 함정이 걸리기 쉬운 지점을 표시해 두 번째 독해에서 잡아냅니다.' }
+      ],
+      trap_analysis: '선지 특성 추정(' + ct.join(' · ') + ')을 기준으로 매력 오답을 설계합니다. 원문 연동 후 실사용 선택률로 검증합니다.'
+    };
+  });
+  var ox = flow.slice(0, 3).map(function(step, i){
+    return { no: i + 1, statement: '「' + title + '」의 ' + step + ' 대목에 대한 참·거짓 진술 초안 (원문 연동 후 생성)',
+      answer: i % 2 ? 'X' : 'O', basis: '자동 초안: 근거 문장은 지문 원문 연동 후 채워집니다.' };
+  });
+  var short = [
+    { no: 1, stem: '「' + title + '」에서 ' + flow[0] + ' 대목의 핵심 개념을 묻는 단답 초안', answer: '(원문 연동 후 생성)', basis: '자동 초안' },
+    { no: 2, stem: '「' + title + '」에서 ' + flow[flow.length - 1] + ' 대목의 결론을 묻는 단답 초안', answer: '(원문 연동 후 생성)', basis: '자동 초안' }
+  ];
+  return {
+    metaOnly: true,
+    passage: { title: title, source: passageSource(r), summary: summary },
+    original_items: original_items,
+    derivable: MOCKUP.derivable,
+    variants: variants, ox: ox, short: short,
+    layout: { header: '수능 국어 변형 세트 · ' + title, footer: MOCKUP.layout.footer }
+  };
+}
+function modelFor(r) {
+  var title = cleanTitle(r['지문제목']);
+  if (modelCache[title]) return modelCache[title];
+  var m;
+  if (title === MOCKUP.passage.title) {
+    m = MOCKUP; m.metaOnly = false;
+  } else {
+    m = buildTemplateModel(r);
+  }
+  modelInits[title] = JSON.parse(JSON.stringify(m.variants));
+  applySavedCompose(m);
+  modelCache[title] = m;
+  return m;
+}
+function activeModel() { return picked ? modelFor(picked) : MOCKUP; }
+function isDemoMatch() {
+  return picked && cleanTitle(picked['지문제목']) === MOCKUP.passage.title;
+}
+function demoNoteHtml() {
+  if (!picked) return '';
+  if (isDemoMatch()) {
+    return '<div class="hint" style="margin-top:8px;">이 지문은 실제 문항 세트가 연동된 완성 예시입니다.</div>';
+  }
+  return '<div class="hint" style="margin-top:8px;">「' + esc(cleanTitle(picked['지문제목'])) +
+    '」는 지문 원문·문항 DB가 아직 연동되지 않아, 이 지문의 메타데이터(제재·구조·특성 추정)를 바인딩한 ' +
+    '<b>자동 템플릿 초안</b>으로 시연합니다. 완성 예시는 "' + esc(MOCKUP.passage.title) + '"를 담으면 볼 수 있습니다.</div>';
+}
+function basketSummaryHtml() {
+  if (!basket.length) return '';
+  var names = basket.slice(0, 3).map(function(gi){ return cleanTitle(CATALOG[gi]['지문제목']); });
+  var more = basket.length > 3 ? ' 외 ' + (basket.length - 3) + '편' : '';
+  return '구성 바구니 <b>' + basket.length + '편</b> (' + esc(names.join(', ')) + more + ') · 원문항 ' + basketItemCount() + '개';
+}
+function refreshPickedBanners() {
+  var ids = ['picked3','picked4','picked5','picked6'];
+  ids.forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (picked) {
+      el.className = 'picked-banner';
+      el.innerHTML = basketSummaryHtml() +
+        '<br>대표 시연 지문: <b>' + esc(cleanTitle(picked['지문제목'])) + '</b>' + badgesFor(picked) +
+        ' · ' + esc(picked['출제기관']) + ' / ' + esc(picked['영역']) + ' / ' + esc(picked['학년']) + ' / ' + esc(picked['응시년도']) + ' / ' + esc(picked['문항수']) + '문항' +
+        demoNoteHtml();
+    } else if (basket.length) {
+      el.className = 'picked-banner';
+      el.innerHTML = basketSummaryHtml() +
+        '<br>대표 시연 지문이 아직 지정되지 않았습니다. 2단계 구성 바구니에서 [변형 초안 생성 시작]을 누르면 첫 지문이 대표로 지정됩니다.';
+    } else {
+      el.className = 'picked-banner none-picked';
+      el.innerHTML = '아직 담은 지문이 없습니다. 1단계 자료 탐색에서 지문을 담고 2단계에서 구성을 확정해 주세요.';
+    }
+  });
+}
+
+// ===== 화면 3: 성분별 초안 =====
+var COMP_TABS = [
+  { key: 'variants', label: '변형', total: 20 },
+  { key: 'ox', label: '진위판단', total: 30 },
+  { key: 'short', label: '단답', total: 10 }
+];
+var activeComp = 'variants';
+var draftsGenerated = false;
+
+function genDrafts() {
+  if (!picked) { alert('먼저 1단계에서 지문을 담아 주세요.'); return; }
+  draftsGenerated = true;
+  renderPassageBanner();
+  renderS3Preview();
+  renderCompTabs();
+  renderCompCards();
+  renderReady();
+}
+function renderPassageBanner() {
+  var host = document.getElementById('picked3');
+  if (!host) return;
+  var m = activeModel();
+  var p = m.passage;
+  host.className = 'passage-banner';
+  host.innerHTML =
+    '<div class="ptitle">' + esc(p.title) + '</div>' +
+    '<div class="psrc">' + esc(p.source) + (m.metaOnly ? ' · 자동 템플릿 초안' : ' · 실제 문항 예시') + '</div>' +
+    '<div class="psum">' + esc(p.summary) + '</div>' +
+    demoNoteHtml();
+}
+function renderS3Preview() {
+  renderOriginalItems();
+  renderDerivable();
+}
+function renderOriginalItems() {
+  var host = document.getElementById('origArea');
+  if (!host) return;
+  var m = activeModel();
+  var items = m.original_items || [];
+  var metaBadge = m.metaOnly ? ' <span class="badge gen">발문 유형 추정</span>' : '';
+  var h = '<div class="orig-panel"><div class="ohead">원본 기출 문항 <span class="badge draft">변형의 출발점</span>' + metaBadge + ' <span class="hint" style="margin:0;">이 문항들을 비틀어 변형·진위·단답을 파생합니다</span></div><div class="obody">';
+  items.forEach(function(o){
+    var pts = o.points ? ' <span class="points">[' + o.points + '점]</span>' : '';
+    h += '<div class="orig-item"><div class="ostem">' + o.no + '. ' + esc(o.stem) + pts + '</div>';
+    if (o.bogi) h += '<div class="bogi-box"><span class="blabel">보기</span>' + esc(o.bogi) + '</div>';
+    if (o.choices && o.choices.length) h += choicesHtml(o);
+    h += '<div class="rationale"><span class="rlabel">' + (m.metaOnly ? '비고 ' : '정답 근거 ') + '</span>' + esc(o.note) + '</div></div>';
+  });
+  h += '</div></div>';
+  host.innerHTML = h;
+}
+function renderDerivable() {
+  var host = document.getElementById('deriveArea');
+  if (!host) return;
+  var m = activeModel();
+  var d = m.derivable;
+  var h = '<div class="derive-strip"><div class="dtitle">이 <b>' + esc(d.passageUnit) + '</b>에서 파생 가능한 산출</div>';
+  h += '<ul class="derive-tree"><li class="droot">' + esc(m.passage.title) + ' (지문 1편)</li>';
+  d.components.forEach(function(c){
+    h += '<li class="dbranch"><span class="dcount">' + c.count + c.unit + '</span>' +
+      '<span class="dname">' + esc(c.label) + '</span>' +
+      '<span class="ddetail">' + esc(c.detail) + '</span></li>';
+  });
+  h += '</ul></div>';
+  host.innerHTML = h;
+}
+function renderCompTabs() {
+  var host = document.getElementById('compArea');
+  var m = activeModel();
+  var tabs = '<div class="comp-tabs">';
+  COMP_TABS.forEach(function(t){
+    var shown = m[t.key].length;
+    tabs += '<button class="comp-tab' + (t.key === activeComp ? ' active' : '') +
+      '" onclick="selectComp(\'' + t.key + '\')">' + esc(t.label) +
+      ' <span class="cnt">예시 ' + shown + '건 / 대기 ' + t.total + '건</span></button>';
+  });
+  tabs += '</div><div id="compCards"></div>';
+  host.innerHTML = tabs;
+}
+function selectComp(key) { activeComp = key; renderCompTabs(); renderCompCards(); }
+function compActions() {
+  return '<div class="comp-actions">' +
+    '<button class="btn ok" onclick="compAct(this,\'take\')">채택</button>' +
+    '<button class="btn ghost" onclick="alert(\'수정 모드로 진입합니다. 카드 성분(발문·정답·오답해설)을 직접 고칠 수 있습니다. (목업)\')">수정</button>' +
+    '<button class="btn danger" onclick="compAct(this,\'reject\')">반려</button>' +
+    '</div>';
+}
+function compAct(btn, kind) {
+  var card = btn.closest('.qcard');
+  var badge = card.querySelector('.qhead .badge');
+  var flag = card.querySelector('.flag-note');
+  card.querySelectorAll('.comp-actions .btn').forEach(function(b){ b.classList.remove('taken','rejected'); });
+  if (kind === 'take') {
+    btn.classList.add('taken');
+    badge.className = 'badge done'; badge.textContent = '채택';
+    if (flag) flag.classList.remove('on');
+  } else {
+    btn.classList.add('rejected');
+    badge.className = 'badge review'; badge.textContent = '반려(재검토)';
+    if (flag) flag.classList.add('on');
+  }
+}
+function choicesHtml(v) {
+  var h = '<ol class="choices">';
+  v.choices.forEach(function(c, i){
+    var cls = (i + 1 === v.answer) ? ' class="correct"' : '';
+    h += '<li' + cls + '>' + esc(c) + '</li>';
+  });
+  return h + '</ol>';
+}
+function renderCompCards() {
+  var host = document.getElementById('compCards');
+  if (!host) return;
+  var m = activeModel();
+  var h = '';
+  if (activeComp === 'variants') {
+    m.variants.forEach(function(v){
+      h += '<div class="qcard"><div class="qhead">' +
+        '<span class="qno">문항 ' + v.no + '</span>' +
+        '<span class="qset">' + esc(v.set) + ' · ' + esc(v.type) + '</span>' +
+        '<span class="spacer"></span><span class="badge draft">초안</span></div><div class="qbody">' +
+        '<div class="qstem">' + esc(v.stem) + '</div>' +
+        (v.bogi ? '<div class="bogi-box"><span class="blabel">보기</span>' + esc(v.bogi) + '</div>' : '') +
+        choicesHtml(v) +
+        '<div class="rationale"><span class="rlabel">오답해설 </span>' + esc(v.rationale) + '</div>' +
+        '<div class="flag-note">정답을 반려하면 이 문항의 오답 해설이 재검토 대상으로 표시됩니다.</div>' +
+        compActions() + '</div></div>';
+    });
+  } else if (activeComp === 'ox') {
+    m.ox.forEach(function(o){
+      h += '<div class="qcard"><div class="qhead"><span class="qno">진위 ' + o.no + '</span>' +
+        '<span class="spacer"></span><span class="badge draft">초안</span></div><div class="qbody">' +
+        '<div class="ox-line"><span class="ox-ans">' + esc(o.answer) + '</span>' +
+        '<span class="qstem" style="margin:0;">' + esc(o.statement) + '</span></div>' +
+        '<div class="rationale" style="margin-top:10px;"><span class="rlabel">근거 </span>' + esc(o.basis) + '</div>' +
+        '<div class="flag-note">정답을 반려하면 근거 서술이 재검토 대상으로 표시됩니다.</div>' +
+        compActions() + '</div></div>';
+    });
+  } else {
+    m.short.forEach(function(s){
+      h += '<div class="qcard"><div class="qhead"><span class="qno">단답 ' + s.no + '</span>' +
+        '<span class="spacer"></span><span class="badge draft">초안</span></div><div class="qbody">' +
+        '<div class="qstem">' + esc(s.stem) + '</div>' +
+        '<div class="bogi-box"><span class="blabel">정답</span>' + esc(s.answer) + '</div>' +
+        '<div class="rationale"><span class="rlabel">근거 </span>' + esc(s.basis) + '</div>' +
+        '<div class="flag-note">정답을 반려하면 근거 서술이 재검토 대상으로 표시됩니다.</div>' +
+        compActions() + '</div></div>';
+    });
+  }
+  host.innerHTML = h;
+}
+
+// ===== 화면 4: 통합 집필 (실동작: 편집·채택·반려가 저장되어 조판까지 반영) =====
+var composeSel = 0;
+var composeEditing = false;
+var COMPOSE_KEY = 'yigam_cms_compose_v2';
+
+function composeStatusBadge(v) {
+  var st = v.writeStatus || '초안';
+  var cls = st === '채택' ? 'done' : st === '반려' ? 'review' : 'draft';
+  var label = st === '반려' ? '반려(재검토)' : st;
+  return '<span class="badge ' + cls + '">' + esc(label) + '</span>' +
+    (v.edited ? ' <span class="badge fixed">수정됨</span>' : '');
+}
+function composeStorageKey(m) { return COMPOSE_KEY + ':' + m.passage.title; }
+function saveComposeState() {
+  var m = activeModel();
+  try {
+    localStorage.setItem(composeStorageKey(m), JSON.stringify(m.variants));
+  } catch (e) { /* 저장 불가 환경(시크릿 등)은 세션 내 상태만 유지 */ }
+}
+function applySavedCompose(m) {
+  try {
+    var raw = localStorage.getItem(composeStorageKey(m));
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    if (!Array.isArray(saved)) return;
+    saved.forEach(function(sv){
+      m.variants.forEach(function(v){
+        if (v.no === sv.no) {
+          v.stem = sv.stem; v.bogi = sv.bogi; v.choices = sv.choices; v.answer = sv.answer;
+          v.thinking_path = sv.thinking_path; v.trap_analysis = sv.trap_analysis;
+          v.writeStatus = sv.writeStatus; v.rejectNote = sv.rejectNote; v.edited = sv.edited;
+        }
+      });
+    });
+  } catch (e) { /* 손상된 저장분은 무시 */ }
+}
+function resetComposeState() {
+  if (!confirm('이 지문의 수정·채택·반려 내용을 모두 초기 상태로 되돌릴까요?')) return;
+  var m = activeModel();
+  try { localStorage.removeItem(composeStorageKey(m)); } catch (e) {}
+  m.variants = JSON.parse(JSON.stringify(modelInits[m.passage.title]));
+  composeEditing = false;
+  renderCompose();
+}
+
+function renderCompose() {
+  var host = document.getElementById('composeArea');
+  if (!host) return;
+  var m = activeModel();
+  var pb = document.getElementById('picked4');
+  if (pb) {
+    pb.className = 'passage-banner';
+    pb.innerHTML = '<div class="ptitle">' + esc(m.passage.title) + '</div>' +
+      '<div class="psrc">' + esc(m.passage.source) + (m.metaOnly ? ' · 자동 템플릿 초안' : ' · 실제 문항 예시') + '</div>' +
+      (basket.length ? '<div class="psum">' + basketSummaryHtml() + '</div>' : '') +
+      demoNoteHtml();
+  }
+  var vs = m.variants;
+  if (composeSel >= vs.length) composeSel = 0;
+  var h = '<div class="aha-badge">이 작업대는 <b>실제로 동작합니다.</b> 문항·해설을 직접 수정해 저장하고 채택·반려하면, ' +
+    '그 결과가 문항 목록·검수 화면·6단계 해설지 조판까지 그대로 반영되며 새로고침해도 유지됩니다.</div>';
+  h += '<div class="compose-list"><div class="clhead">변형문항 (예시 ' + vs.length + '건 / 대기 20건)</div>';
+  vs.forEach(function(v, i){
+    h += '<div class="compose-row' + (i === composeSel ? ' sel' : '') + '" onclick="selectCompose(' + i + ')">' +
+      '<span class="crno">문항 ' + v.no + '</span><span class="crtype">' + esc(v.type) + '</span> ' +
+      composeStatusBadge(v) +
+      '<div class="crstem">' + esc(v.stem) + '</div></div>';
+  });
+  h += '<div style="padding:9px 12px; border-top:1px solid var(--line);">' +
+    '<button class="btn ghost" style="padding:4px 12px; font-size:12px;" onclick="resetComposeState()">집필 내용 초기화</button></div>';
+  h += '</div>';
+  h += '<div class="compose-detail" id="composeDetail"></div>';
+  host.innerHTML = h;
+  renderComposeDetail();
+}
+function selectCompose(i) {
+  if (composeEditing && !confirm('편집 중인 내용이 저장되지 않았습니다. 이동할까요?')) return;
+  composeEditing = false;
+  composeSel = i;
+  renderCompose();
+}
+
+function renderComposeDetail() {
+  var host = document.getElementById('composeDetail');
+  if (!host) return;
+  var v = activeModel().variants[composeSel];
+  if (composeEditing) { renderComposeEditor(v, host); return; }
+  var h = '<div class="cdstem">문항 ' + v.no + '. ' + esc(v.stem) + ' ' + composeStatusBadge(v) + '</div>' +
+    '<div class="cdans">정답 ' + v.answer + '번 · ' + esc(v.type) + '</div>';
+  if (v.bogi) h += '<div class="bogi-box"><span class="blabel">보기</span>' + esc(v.bogi) + '</div>';
+  h += '<ol class="choices">';
+  v.choices.forEach(function(c, i){
+    h += '<li' + (i + 1 === v.answer ? ' class="correct"' : '') + '>' + esc(c) + '</li>';
+  });
+  h += '</ol>';
+  h += '<div class="cd-section-label">사고 경로 해설 (변형문항과 동시 집필)</div>';
+  (v.thinking_path || []).forEach(function(l){
+    h += '<div class="explain-layer"><span class="elname">' + esc(l.tag) + '</span>' +
+      '<span class="eltext">' + esc(l.text) + '</span></div>';
+  });
+  if (v.trap_analysis) {
+    h += '<div class="trap-box"><span class="tlabel">오답 함정 분석 (매력적 오답)</span>' + esc(v.trap_analysis) + '</div>';
+  }
+  if (v.writeStatus === '반려' && v.rejectNote) {
+    h += '<div class="flag-note on">반려 사유: ' + esc(v.rejectNote) + '</div>';
+  }
+  h += '<div class="lactions">' +
+    '<button class="btn ok" onclick="adoptCompose()">해설 채택</button>' +
+    '<button class="btn ghost" onclick="startComposeEdit()">수정</button>' +
+    '<button class="btn danger" onclick="rejectCompose()">반려</button></div>';
+  host.innerHTML = h;
+}
+
+function renderComposeEditor(v, host) {
+  var inputStyle = 'width:100%; padding:8px 10px; border:1px solid var(--line-strong); border-radius:8px; font:inherit; font-size:13px; background:var(--panel); color:var(--ink); box-sizing:border-box;';
+  var taStyle = inputStyle + ' resize:vertical; line-height:1.6;';
+  var h = '<div class="cdstem">문항 ' + v.no + ' 편집 <span class="badge review">편집 중</span></div>';
+  h += '<div class="cd-section-label">발문</div>' +
+    '<input type="text" id="ce_stem" style="' + inputStyle + '" value="' + esc(v.stem) + '">';
+  if (v.bogi !== null && v.bogi !== undefined) {
+    h += '<div class="cd-section-label">보기</div>' +
+      '<textarea id="ce_bogi" rows="4" style="' + taStyle + '">' + esc(v.bogi) + '</textarea>';
+  }
+  h += '<div class="cd-section-label">선지 (라디오로 정답 지정)</div>';
+  v.choices.forEach(function(c, i){
+    h += '<div style="display:flex; gap:8px; align-items:center; margin-bottom:6px;">' +
+      '<input type="radio" name="ce_ans" value="' + (i + 1) + '"' + (i + 1 === v.answer ? ' checked' : '') + '>' +
+      '<span style="font-size:12px; color:var(--muted); width:14px;">' + (i + 1) + '</span>' +
+      '<input type="text" id="ce_choice_' + i + '" style="' + inputStyle + ' flex:1;" value="' + esc(c) + '">' +
+      '</div>';
+  });
+  h += '<div class="cd-section-label">사고 경로 해설 (층별 편집)</div>';
+  (v.thinking_path || []).forEach(function(l, i){
+    h += '<div style="margin-bottom:8px;"><div style="font-size:12px; font-weight:700; color:var(--brand); margin-bottom:3px;">' + esc(l.tag) + '</div>' +
+      '<textarea id="ce_layer_' + i + '" rows="3" style="' + taStyle + '">' + esc(l.text) + '</textarea></div>';
+  });
+  h += '<div class="cd-section-label">오답 함정 분석</div>' +
+    '<textarea id="ce_trap" rows="3" style="' + taStyle + '">' + esc(v.trap_analysis || '') + '</textarea>';
+  h += '<div class="lactions">' +
+    '<button class="btn" onclick="saveComposeEdit()">저장</button>' +
+    '<button class="btn ghost" onclick="cancelComposeEdit()">취소</button></div>';
+  host.innerHTML = h;
+}
+function startComposeEdit() { composeEditing = true; renderComposeDetail(); }
+function cancelComposeEdit() { composeEditing = false; renderComposeDetail(); }
+function saveComposeEdit() {
+  var v = activeModel().variants[composeSel];
+  var stem = document.getElementById('ce_stem').value.trim();
+  if (!stem) { alert('발문을 입력해 주세요.'); return; }
+  v.stem = stem;
+  var bogiEl = document.getElementById('ce_bogi');
+  if (bogiEl) v.bogi = bogiEl.value.trim();
+  var choices = [];
+  for (var i = 0; i < v.choices.length; i++) {
+    var val = document.getElementById('ce_choice_' + i).value.trim();
+    if (!val) { alert((i + 1) + '번 선지를 입력해 주세요.'); return; }
+    choices.push(val);
+  }
+  var prevAnswer = v.answer;
+  var ansEls = document.getElementsByName('ce_ans');
+  for (var a = 0; a < ansEls.length; a++) if (ansEls[a].checked) v.answer = +ansEls[a].value;
+  v.choices = choices;
+  (v.thinking_path || []).forEach(function(l, i){
+    l.text = document.getElementById('ce_layer_' + i).value.trim();
+  });
+  v.trap_analysis = document.getElementById('ce_trap').value.trim();
+  v.edited = true;
+  // 정답이 바뀌면 해설 정합이 깨질 수 있어 재검토 상태로 되돌린다(채택 유지 방지).
+  if (v.answer !== prevAnswer && v.writeStatus === '채택') {
+    v.writeStatus = '초안';
+    alert('정답 번호가 바뀌어 채택 상태를 해제했습니다. 해설 정합을 확인한 뒤 다시 채택해 주세요.');
+  }
+  composeEditing = false;
+  saveComposeState();
+  renderCompose();
+  renderReady();
+}
+function adoptCompose() {
+  var v = activeModel().variants[composeSel];
+  v.writeStatus = '채택';
+  v.rejectNote = '';
+  saveComposeState();
+  renderCompose();
+  renderReady();
+}
+function rejectCompose() {
+  var v = activeModel().variants[composeSel];
+  var note = prompt('반려 사유를 입력해 주세요.', v.rejectNote || '');
+  if (note === null) return;
+  v.writeStatus = '반려';
+  v.rejectNote = note.trim() || '사유 미기재';
+  saveComposeState();
+  renderCompose();
+  renderReady();
+}
+
+// ===== 화면 5: 검수 판정 =====
+function attractorIndex(rows, answer) {
+  var best = -1, bi = -1, lang = rows[rows.length - 1];
+  for (var i = 1; i < lang.length; i++) {
+    if (i === answer) continue;
+    var n = parseInt(lang[i], 10);
+    if (n > best) { best = n; bi = i; }
+  }
+  return bi;
+}
+var reviewSel = 0;
+function statusBadge(status) {
+  var cls = status === '확정' ? 'fixed' : status === '판정완료' ? 'done' : status === '검수중' ? 'review' : 'draft';
+  return '<span class="badge ' + cls + '">' + esc(status) + '</span>';
+}
+function actionCls(a) { return a === '통과' ? 'pass' : a === '반려' ? 'reject' : 'other'; }
+function rateChartHtml(item) {
+  var dead = MOCKUP.review.deadThreshold;
+  var f = item.field, answer = item.answer, attractor = attractorIndex(f.rows, answer);
+  var head = '<div class="rate-head"><div class="rh">1번</div><div class="rh">2번</div><div class="rh">3번</div><div class="rh">4번</div><div class="rh">5번</div></div>';
+  var t = '<div class="rate-table">';
+  f.rows.forEach(function(row){
+    t += '<div class="rate-row"><span class="rlabel2">' + esc(row[0]) + '</span><div class="rate-bars">';
+    for (var i = 1; i < row.length; i++) {
+      var pct = parseInt(row[i], 10), isAns = (i === answer);
+      var cls = isAns ? ' correct' : (i === attractor ? ' attractor' : '');
+      var isDead = !isAns && pct < dead;
+      var baseline = '<span class="deadline" style="bottom:' + dead + '%"></span>';
+      var sign = f.disc[String(i)], signBadge = '';
+      if (sign === '+') signBadge = '<span class="disc pos">정답 견인 +</span>';
+      else if (sign === '-') signBadge = '<span class="disc neg">오답 견인 -</span>';
+      var deadTag = isDead ? '<span class="deadtag">교체 대상</span>' : '';
+      t += '<div class="rate-cell' + cls + '"><div class="rbar">' + baseline +
+        '<span style="height:' + pct + '%"></span></div><div class="rnum">' + esc(row[i]) + '</div>' + signBadge + deadTag + '</div>';
+    }
+    t += '</div></div>';
+  });
+  t += '</div>';
+  var note = '<div class="note-box">' + esc(f.note) +
+    '<br>변별 부호는 상위권과 하위권의 선택 방향입니다. 정답 견인(+)은 상위권이, 오답 견인(-)은 하위권이 고른 선지이며, ' +
+    '선택률 ' + dead + '% 미만 선지는 교체 대상입니다. 정답은 ' + answer + '번입니다.</div>';
+  return head + t + note;
+}
+function oxChartHtml(item) {
+  var o = item.oxField;
+  return '<div class="ox-bar">' +
+    '<span class="oxseg' + (item.answer === 'O' ? ' correct' : '') + '" style="width:' + o.O + '%">O ' + o.O + '%</span>' +
+    '<span class="oxseg' + (item.answer === 'X' ? ' correct' : '') + '" style="width:' + o.X + '%">X ' + o.X + '%</span></div>' +
+    '<div class="note-box">' + esc(o.note) + ' 정답은 ' + esc(item.answer) + '입니다.</div>';
+}
+function renderReview() {
+  var r = MOCKUP.review;
+  var host = document.getElementById('reviewArea');
+  if (!host) return;
+  var q = r.queue;
+  if (reviewSel >= q.length) reviewSel = 0;
+  var h = '<div class="compose"><div class="aha-badge">지금 방식: 흩어진 문항을 눈대중으로 훑고, 판정 기준이 사람 머릿속에만 있음. ' +
+    '<b>바뀔 방식(CMS): 선택률·변별 데이터로 판정하고, 누가 왜 통과·반려했는지가 이력으로 남아 다음 제작에 재사용됩니다.</b></div>';
+  h += '<div class="compose-list"><div class="clhead">검수 큐 (' + q.length + '건)</div>';
+  q.forEach(function(it, i){
+    h += '<div class="compose-row' + (i === reviewSel ? ' sel' : '') + '" onclick="selectReview(' + i + ')">' +
+      '<span class="crno">문항 ' + it.no + '</span> ' + statusBadge(it.status) +
+      '<div class="crstem">' + esc(it.label) + '</div></div>';
+  });
+  h += '</div><div class="compose-detail" id="reviewDetail"></div></div>';
+  var maxc = 1; r.rejectSignals.forEach(function(s){ if (s.count > maxc) maxc = s.count; });
+  h += '<div class="reject-signals"><div class="rstitle">반려 사유 누적 신호</div>' +
+    '<div class="rscap">반려가 쌓일수록 어떤 초안이 자주 걸리는지 보입니다. 이 분포가 다음 초안 생성 프롬프트를 개선하는 입력이 됩니다.</div>';
+  r.rejectSignals.forEach(function(s){
+    var w = Math.round(s.count / maxc * 100);
+    h += '<div class="rsig-row"><span class="rsname">' + esc(s.reason) + '</span>' +
+      '<span class="rsbar"><span style="width:' + w + '%"></span></span><span class="rscount">' + s.count + '</span></div>';
+  });
+  h += '</div>';
+  h += '<div style="margin-top:14px;"><button class="btn muted" disabled title="초기 품질 우선으로 비활성">일괄 승인 (비활성)</button> ' +
+    '<span class="hint">초기에는 문항별 개별 판정만 허용합니다.</span></div>';
+  host.innerHTML = h;
+  renderReviewDetail();
+}
+function selectReview(i) { reviewSel = i; renderReview(); }
+function renderReviewDetail() {
+  var r = MOCKUP.review;
+  var it = r.queue[reviewSel];
+  var host = document.getElementById('reviewDetail');
+  if (!host) return;
+  var h = '<div class="cdstem">문항 ' + it.no + ' · ' + esc(it.label) + '</div>' +
+    '<div class="cdans">현재 상태: ' + esc(it.status) + '</div>';
+  h += '<div class="cd-section-label">판정 이력</div>';
+  if (it.history.length) {
+    h += '<ul class="timeline">';
+    it.history.forEach(function(ev){
+      h += '<li class="tl-item"><span class="tl-when">' + esc(ev.at) + '</span>' +
+        '<span class="tl-actor">' + esc(ev.actor) + '</span>' +
+        '<span class="tl-action ' + actionCls(ev.action) + '">' + esc(ev.action) + '</span>' +
+        '<span class="tl-reason">' + esc(ev.reason) + '</span></li>';
+    });
+    h += '</ul>';
+  } else {
+    h += '<div class="hint">아직 판정 이력이 없습니다(초안 단계).</div>';
+  }
+  h += '<div class="cd-section-label">실사용 응답 데이터</div>';
+  if (it.status === '초안') {
+    h += '<div class="hint">초안 단계라 실사용 응답 데이터가 아직 없습니다. 타당성·정답 유일성 위주로 판정합니다.</div>';
+  } else if (it.type === '진위' && it.oxField) {
+    h += oxChartHtml(it);
+  } else if (it.field) {
+    h += rateChartHtml(it);
+  } else {
+    h += '<div class="hint">응답 데이터가 없습니다.</div>';
+  }
+  h += '<div class="cd-section-label">판정 기준 (자동 대체 불가한 사람 천장)</div><div class="judge-grid">';
+  r.criteria.forEach(function(c){
+    h += '<div class="judge-item"><h4>' + esc(c.name) + '</h4><div class="evidence">' + esc(c.desc) + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="judge-action-row">세 기준을 함께 확인한 뒤 문항 단위로 판정합니다. ' +
+    '<button class="btn ok" onclick="judgePass()">이 문항 통과</button>' +
+    '<button class="btn danger" onclick="showReject()">반려</button></div>';
+  h += '<div id="rejectArea" style="display:none; margin-top:10px;">반려 사유: <select id="rejectReason"></select> ' +
+    '<button class="btn danger" onclick="judgeReject()">반려 확정</button></div>';
+  host.innerHTML = h;
+  var sel = document.getElementById('rejectReason');
+  r.rejectReasons.forEach(function(x){ var o = document.createElement('option'); o.textContent = x; sel.appendChild(o); });
+}
+function resetPipelineState() {
+  draftsGenerated = false;
+  activeComp = 'variants';
+  document.getElementById('compArea').innerHTML = '';
+  reviewSel = 0;
+  composeSel = 0;
+  composeEditing = false;
+  sheetType = 'toc';
+  MOCKUP.review.queue = JSON.parse(JSON.stringify(REVIEW_INIT));
+  MOCKUP.review.rejectSignals = JSON.parse(JSON.stringify(SIGNALS_INIT));
+}
+function judgePass() {
+  var it = MOCKUP.review.queue[reviewSel];
+  it.status = '판정완료';
+  it.history.push({ actor: '검수자', at: '방금', action: '통과', reason: '판정 기준 충족' });
+  renderReview();
+  renderReady();
+}
+function showReject() {
+  var ra = document.getElementById('rejectArea');
+  if (ra) ra.style.display = 'block';
+}
+function judgeReject() {
+  var reason = document.getElementById('rejectReason').value;
+  var it = MOCKUP.review.queue[reviewSel];
+  it.status = '초안';
+  it.history.push({ actor: '검수자', at: '방금', action: '반려', reason: reason });
+  var sig = null;
+  MOCKUP.review.rejectSignals.forEach(function(s){ if (s.reason === reason) sig = s; });
+  if (sig) sig.count++;
+  renderReview();
+}
+
+// ===== 화면 6: 교재 조판·출력 =====
+var sheetType = 'toc';
+function renderOutput() {
+  var host = document.getElementById('outputArea');
+  if (!host) return;
+  var h = '<div class="aha-badge" style="display:block; margin-bottom:14px;">지금 방식: 확정 문항을 한 땀씩 지면에 옮기고 매번 재편집. ' +
+    '<b>바뀔 방식(CMS): 바구니에 담은 지문 묶음을 표지·목차부터 문제지·정답지·해설지까지 한 권으로 자동 조판하고, PDF·HWPX로 즉시 다운로드합니다.</b></div>';
+  var types = [['toc','표지·목차'],['problem','문제지'],['answer','정답지'],['explain','해설지'],['ox','OX 시트']];
+  h += '<div class="comp-tabs">';
+  types.forEach(function(t){
+    h += '<button class="comp-tab' + (t[0] === sheetType ? ' active' : '') + '" onclick="selectSheet(\'' + t[0] + '\')">' + esc(t[1]) + '</button>';
+  });
+  h += '</div>';
+  h += '<div class="fmt-row"><span class="fmt-badge">PDF: 인쇄·배포용</span>' +
+    '<span class="fmt-badge">HWPX: 편집 가능 원본</span>' +
+    '<span class="hint" style="margin:0;">산출물을 한 번에 내보냅니다. 학생 배포는 문제지, 채점은 정답지, 자기학습은 해설지로 씁니다.</span></div>';
+  h += '<div class="hint">문제지·해설지 미리보기는 체험용 예시 문항을 조판합니다. 실제 흐름에서는 검수 판정을 통과·확정한 문항만 조판됩니다.</div>';
+  host.innerHTML = h;
+  renderSheet();
+}
+function selectSheet(t) { sheetType = t; renderOutput(); }
+function tocRows() {
+  if (basket.length) {
+    return basket.map(function(gi){ return CATALOG[gi]; });
+  }
+  return [{ '지문제목': MOCKUP.passage.title, '영역': '인문·예술', '학년': '고3', '응시년도': '2026', '문항수': '4', '출제기관': '평가원' }];
+}
+function tocSheetHtml() {
+  var rows = tocRows();
+  var totalOrig = 0;
+  rows.forEach(function(r){ totalOrig += (+r['문항수'] || 0); });
+  var h = '<div class="cover-block">' +
+    '<div class="ckicker">이감 콘텐츠 스튜디오 · 기출 지문·문항 뱅크</div>' +
+    '<div class="ctitle">맞춤 교재 (가제)</div>' +
+    '<div class="csub">수록 지문 ' + rows.length + '편 · 원문항 ' + totalOrig + '개 · 지문당 파생 세트(해설 4층 · 변형 20 · OX 30 · 단답 10)</div>' +
+    '</div>';
+  h += '<span class="sect-badge">목차</span>';
+  h += '<table class="toc-table"><thead><tr>' +
+    '<th style="width:8mm;">번</th><th>지문제목</th><th style="width:22mm;">영역</th><th style="width:26mm;">출처</th><th style="width:16mm;">원문항</th><th style="width:16mm;">예상 면</th>' +
+    '</tr></thead><tbody>';
+  rows.forEach(function(r, i){
+    h += '<tr><td class="num">' + (i + 1) + '</td>' +
+      '<td>' + esc(cleanTitle(r['지문제목'])) + '</td>' +
+      '<td>' + esc(r['영역']) + '</td>' +
+      '<td>' + esc(r['학년']) + ' · ' + esc(r['응시년도']) + '</td>' +
+      '<td class="num">' + esc(r['문항수']) + '</td>' +
+      '<td class="num">6</td></tr>';
+  });
+  h += '<tr class="total"><td></td><td>합계</td><td></td><td></td>' +
+    '<td class="num">' + totalOrig + '</td><td class="num">' + (rows.length * 6) + '</td></tr>';
+  h += '</tbody></table>';
+  h += '<div style="font-size:8pt; color:#666; margin-top:4mm;">예상 면수는 지문당 문제 2면 · 해설 3면 · OX/단답 1면 기준의 개산이며, 최종 조판에서 달라질 수 있습니다.</div>';
+  return h;
+}
+function renderSheet() {
+  var host = document.getElementById('a4sheet');
+  if (!host) return;
+  var m = activeModel();
+  var L = m.layout, p = m.passage, vs = m.variants;
+  var subMap = { toc: '표지·목차', problem: '문제지', answer: '정답지', explain: '해설지', ox: 'OX 시트' };
+  var headTitle = sheetType === 'toc' ? '맞춤 교재 조판' : L.header;
+  var head = '<div class="sheet-head"><span class="stitle">' + esc(headTitle) + '</span>' +
+    '<span class="ssub">' + (sheetType === 'toc' ? '바구니 기준 자동 구성' : esc(p.source)) + ' · ' + (subMap[sheetType] || '') + '</span></div>';
+  var body = '';
+  if (sheetType === 'toc') {
+    body = tocSheetHtml();
+  } else if (sheetType === 'problem') {
+    body = '<div class="cols2"><span class="sect-badge">독서 · ' + esc(picked ? picked['영역'] : '인문·예술') + '</span>' +
+      '<div class="passage-block"><span class="plabel">[지문]</span>' + esc(p.summary) + '</div>';
+    vs.forEach(function(v){
+      var ch = ''; v.choices.forEach(function(c){ ch += '<li>' + esc(c) + '</li>'; });
+      body += '<div class="qblock"><div class="qb-stem">' + v.no + '. ' + esc(v.stem) + ' <span class="points">[3점]</span></div>' +
+        (v.bogi ? '<div class="sheet-bogi"><span class="blabel">보 기</span>' + esc(v.bogi) + '</div>' : '') +
+        '<ol class="sheet-choices">' + ch + '</ol></div>';
+    });
+    body += '</div>';
+  } else if (sheetType === 'answer') {
+    body = '<span class="sect-badge">정답</span><table class="ans-table"><thead><tr><th>문항</th><th>정답</th><th>유형</th></tr></thead><tbody>';
+    vs.forEach(function(v){ body += '<tr><td>' + v.no + '</td><td>' + v.answer + '번</td><td>' + esc(v.type) + '</td></tr>'; });
+    body += '</tbody></table>';
+  } else if (sheetType === 'explain') {
+    body = '<span class="sect-badge">해설</span>';
+    vs.forEach(function(v){
+      body += '<div class="ex-block"><div class="qb-stem">' + v.no + '. 정답 ' + v.answer + '번</div>';
+      (v.thinking_path || []).forEach(function(l){ body += '<div class="ex-line"><b>' + esc(l.tag) + '</b> ' + esc(l.text) + '</div>'; });
+      if (v.trap_analysis) body += '<div class="ex-trap"><b>오답 함정</b> ' + esc(v.trap_analysis) + '</div>';
+      body += '</div>';
+    });
+  } else {
+    body = '<span class="sect-badge">진위 판단(OX)</span>';
+    m.ox.forEach(function(o){
+      body += '<div class="ox-line-sheet"><b>' + o.no + '. [' + esc(o.answer) + ']</b> ' + esc(o.statement) + '</div>';
+    });
+  }
+  host.innerHTML = head + body + '<div class="pageno">- 1 -</div><div class="sheet-foot">' + esc(L.footer) + '</div>';
+}
+
+// ===== 내비게이션 (사이드바 + 위저드 + 헤더) =====
+var SCREENS = [
+  { id: 's1', no: '01', nav: '자료 탐색', step: '자료 찾기',
+    title: '교재 구성 자료 찾기', sub: '원하는 지문과 문항을 찾고, 교재 한 권의 흐름으로 바로 조합합니다.', crumb: '자료 탐색',
+    cnt: function(){ return String(CATALOG.length.toLocaleString()); } },
+  { id: 's2', no: '02', nav: '구성 바구니', step: '구성 바구니',
+    title: '구성 바구니', sub: '담은 지문의 순서·균형을 확인하고 교재 구조를 확정합니다.', crumb: '구성 바구니',
+    cnt: function(){ return basket.length ? String(basket.length) : ''; }, pill: true },
+  { id: 's3', no: '03', nav: '변형 초안 생성', step: '초안 생성',
+    title: '변형문항 초안 생성', sub: '원본 기출을 출발점으로 성분별(변형·진위·단답) 초안을 만듭니다.', crumb: '변형 초안 생성',
+    cnt: function(){ return '42'; } },
+  { id: 's4', no: '04', nav: '통합 집필', step: '통합 집필',
+    title: '변형문항·해설 통합 집필', sub: '문항과 사고 경로 해설을 한 작업대에서 함께 다듬습니다.', crumb: '통합 집필',
+    cnt: function(){ return '31'; } },
+  { id: 's5', no: '05', nav: '검수 판정', step: '검수 판정',
+    title: '검수 판정', sub: '정답 유일성·사고 경로·매력적 오답을 데이터와 함께 판정합니다.', crumb: '검수 판정',
+    cnt: function(){ return '58'; }, warn: true },
+  { id: 's6', no: '06', nav: '조판·출력', step: '조판·출력',
+    title: '교재 조판·출력', sub: '확정 문항을 표지·목차부터 해설지까지 한 권으로 조판합니다.', crumb: '조판·출력',
+    cnt: function(){ return '12'; } }
+];
+var currentScreen = 's1';
+
+function renderSideNav() {
+  var host = document.getElementById('sideNav');
+  var h = '';
+  SCREENS.forEach(function(s){
+    var c = s.cnt();
+    h += '<button class="snav' + (s.id === currentScreen ? ' active' : '') + '" onclick="go(\'' + s.id + '\')">' +
+      '<span class="no">' + s.no + '</span><span class="nm">' + esc(s.nav) + '</span>' +
+      (s.warn ? '<span class="warnpill">체류 경고</span>' : '') +
+      (c ? '<span class="cnt' + (s.pill ? ' pill' : '') + '">' + c + '</span>' : '') +
+      '</button>';
+  });
+  host.innerHTML = h;
+}
+function renderWizard() {
+  var host = document.getElementById('wizard');
+  var curIdx = 0;
+  SCREENS.forEach(function(s, i){ if (s.id === currentScreen) curIdx = i; });
+  var h = '';
+  SCREENS.forEach(function(s, i){
+    if (i > 0) h += '<span class="wline"></span>';
+    var cls = i === curIdx ? ' active' : (i < curIdx ? ' done' : '');
+    h += '<button class="wstep' + cls + '" onclick="go(\'' + s.id + '\')">' +
+      '<span class="wnum">' + (i + 1) + '</span><span>' + esc(s.step) + '</span></button>';
+  });
+  host.innerHTML = h;
+}
+function renderHeader() {
+  var s = null;
+  SCREENS.forEach(function(x){ if (x.id === currentScreen) s = x; });
+  document.getElementById('crumb').innerHTML = '이감북스 / 기출 교재 제작 / <b>' + esc(s.crumb) + '</b>';
+  document.getElementById('pageTitle').textContent = s.title;
+  document.getElementById('pageSub').textContent = s.sub;
+}
+// 프로젝트 준비도: 바구니·초안·검수 진행 기준 개산 (시연용)
+function renderReady() {
+  var passCnt = 0;
+  MOCKUP.review.queue.forEach(function(it){ if (it.status === '판정완료' || it.status === '확정') passCnt++; });
+  var pct = Math.min(100, Math.round(
+    Math.min(basket.length, 5) / 5 * 40 +
+    (draftsGenerated ? 25 : 0) +
+    passCnt / MOCKUP.review.queue.length * 35
+  ));
+  document.getElementById('readyPct').textContent = pct + '%';
+  document.getElementById('readyBar').style.width = pct + '%';
+}
+
+function go(id) {
+  currentScreen = id;
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+  renderSideNav();
+  renderWizard();
+  renderHeader();
+  if (id !== 's1' && id !== 's3') refreshPickedBanners();
+  if (id === 's2') renderBasketScreen();
+  if (id === 's3') {
+    if (picked) {
+      renderPassageBanner();
+      renderS3Preview();
+      if (draftsGenerated) { renderCompTabs(); renderCompCards(); }
+    } else {
+      refreshPickedBanners();
+    }
+  }
+  if (id === 's4') renderCompose();
+  if (id === 's5') renderReview();
+  if (id === 's6') renderOutput();
+  window.scrollTo(0, 0);
+}
+
+// ===== 초기화 =====
+augmentCatalog();
+document.getElementById('search').addEventListener('input', function(e){
+  searchText = e.target.value.trim().toLowerCase();
+  renderAll();
+});
+document.getElementById('sortSel').addEventListener('change', function(e){
+  sortMode = e.target.value;
+  renderCards();
+});
+document.getElementById('genBtn').addEventListener('click', genDrafts);
+renderWizard();
+renderHeader();
+renderAll();
+go('s1');
+</script>
+</body>
+</html>
